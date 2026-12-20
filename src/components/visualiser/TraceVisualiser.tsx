@@ -24,6 +24,9 @@ interface TraceVisualiserProps {
   runtimeError?: string | null;
   traceTruncated?: boolean;
   onHighlightLine?: (line: number | null) => void;
+  onRunTrace?: () => void;
+  tracing?: boolean;
+  statusMessage?: string;
   compact?: boolean;
 }
 
@@ -34,6 +37,9 @@ export function TraceVisualiser({
   runtimeError,
   traceTruncated,
   onHighlightLine,
+  onRunTrace,
+  tracing = false,
+  statusMessage = "",
   compact = false,
 }: TraceVisualiserProps) {
   const [stepIdx, setStepIdx] = useState(0);
@@ -82,12 +88,17 @@ export function TraceVisualiser({
 
   if (frames.length === 0) {
     return (
-      <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-[var(--border)] bg-[var(--card)] p-8 text-center">
-        <Sparkles className="mb-2 h-7 w-7 text-[var(--primary)]" />
-        <p className="text-sm font-medium text-[var(--text)]">Ready to trace your Python code</p>
-        <p className="mt-1 text-xs text-[var(--text-secondary)]">
-          Click &ldquo;Trace &amp; Visualise&rdquo; to capture real line-by-line snapshots from Pyodide.
+      <div className="surface-stage flex min-h-[260px] flex-col items-center justify-center p-8 text-center">
+        <Sparkles className="mb-2.5 h-7 w-7 text-[var(--primary)]" />
+        <p className="text-sm font-semibold text-[var(--text)]">Ready to trace your Python code</p>
+        <p className="mt-1 max-w-sm text-xs text-[var(--text-secondary)]">
+          {statusMessage || "Run Pyodide's live sys.settrace engine to step through every line, variable, and stack frame."}
         </p>
+        {onRunTrace && (
+          <Button size="sm" className="mt-4" onClick={onRunTrace} loading={tracing}>
+            <Play className="h-3.5 w-3.5" /> {tracing ? "Tracing..." : "Trace & Visualise Now"}
+          </Button>
+        )}
       </div>
     );
   }

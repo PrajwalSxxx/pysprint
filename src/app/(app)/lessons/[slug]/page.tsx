@@ -414,6 +414,8 @@ export default function LessonPage({ params }: { params: Promise<{ slug: string 
                 mode={lesson.visualType}
                 runtimeError={traceErr}
                 onHighlightLine={setHighlightLine}
+                onRunTrace={runTrace}
+                tracing={tracing}
                 compact
               />
             </div>

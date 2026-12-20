@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect } from "react";
+import React, { useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { AppShell } from "@/components/layout/AppShell";
 import { useAuth } from "@/components/providers/AuthProvider";
@@ -8,11 +8,12 @@ import { useAuth } from "@/components/providers/AuthProvider";
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   const { user, loading, startGuest } = useAuth();
   const router = useRouter();
+  const guestStarted = useRef(false);
 
   // Seamless guest fallback ONLY if user explicitly hits app workspace without session
   useEffect(() => {
-    if (!loading && !user) {
-      // Allow browsing curriculum pages smoothly by creating a real persistent guest profile
+    if (!loading && !user && !guestStarted.current) {
+      guestStarted.current = true;
       startGuest().catch(() => {
         router.push("/login");
       });

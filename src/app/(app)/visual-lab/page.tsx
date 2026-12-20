@@ -29,8 +29,12 @@ export default function VisualLabPage() {
   const [traceTruncated, setTraceTruncated] = useState(false);
   const [highlightLine, setHighlightLine] = useState<number | null>(null);
   const [tracing, setTracing] = useState(false);
+  const [pyStatusMsg, setPyStatusMsg] = useState("");
 
   useEffect(() => {
+    const unsub = pyodideClient.subscribe((st, msg) => {
+      setPyStatusMsg(st === "loading" ? msg || "Loading Python runtime (first run only)..." : "");
+    });
     const customCode = sessionStorage.getItem("pysprint_visual_code");
     const customIn = sessionStorage.getItem("pysprint_visual_stdin");
     if (customCode) {
@@ -39,6 +43,9 @@ export default function VisualLabPage() {
       sessionStorage.removeItem("pysprint_visual_code");
       sessionStorage.removeItem("pysprint_visual_stdin");
     }
+    return () => {
+      unsub();
+    };
   }, []);
 
   const filtered =
@@ -167,6 +174,9 @@ export default function VisualLabPage() {
             runtimeError={traceErr}
             traceTruncated={traceTruncated}
             onHighlightLine={setHighlightLine}
+            onRunTrace={runTrace}
+            tracing={tracing}
+            statusMessage={pyStatusMsg}
           />
         </div>
       </div>
