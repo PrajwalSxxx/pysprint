@@ -1,0 +1,259 @@
+@import "tailwindcss";
+
+:root {
+  /* Blueprint Ice & Electric Blue — Inspired by tactile interactive architecture courses */
+  --bg: #EEF4FC;
+  --bg-dot: #C7D7EE;
+  --sidebar: #F6F9FE;
+  --card: #FFFFFF;
+  --card-hover: #E6EFFB;
+  --ink: #0F2447;
+  --primary: #2563EB;
+  --primary-hover: #1D4ED8;
+  --secondary: #3B82F6;
+  --accent: #0284C7;
+  --soft: #BFDBFE;
+  --soft-bg: #E0ECFF;
+  --sky-pastel: #BAE6FD;
+  --indigo-pastel: #C7D2FE;
+  --cyan-pastel: #A5F3FC;
+  --amber-pastel: #FDE68A;
+  --mint-pastel: #BBF7D0;
+  --rose-pastel: #FECACA;
+  --text: #0F2447;
+  --text-secondary: #475D82;
+  --border: #C4D4EB;
+  --border-strong: #0F2447;
+  --success: #15803D;
+  --success-soft: #DCFCE7;
+  --warning: #B45309;
+  --warning-soft: #FEF3C7;
+  --error: #B91C1C;
+  --error-soft: #FEE2E2;
+  --code-bg: #0D1B35;
+  --shadow-sm: 2px 2px 0px #0F244718;
+  --shadow-md: 3px 3px 0px #0F244726;
+  --shadow-tactile: 4px 4px 0px #0F2447;
+  --shadow-lg: 5px 5px 0px #1E40AF33;
+}
+
+html.dark {
+  --bg: #081326;
+  --bg-dot: #1A2F54;
+  --sidebar: #0C1A33;
+  --card: #102140;
+  --card-hover: #162C54;
+  --ink: #DCEBFF;
+  --primary: #60A5FA;
+  --primary-hover: #93C5FD;
+  --secondary: #38BDF8;
+  --accent: #38BDF8;
+  --soft: rgba(96, 165, 250, 0.24);
+  --soft-bg: rgba(96, 165, 250, 0.12);
+  --sky-pastel: rgba(56, 189, 248, 0.22);
+  --indigo-pastel: rgba(129, 140, 248, 0.22);
+  --cyan-pastel: rgba(34, 211, 238, 0.22);
+  --amber-pastel: rgba(251, 191, 36, 0.22);
+  --mint-pastel: rgba(74, 222, 128, 0.22);
+  --rose-pastel: rgba(248, 113, 113, 0.22);
+  --text: #F0F6FF;
+  --text-secondary: #92A9CC;
+  --border: #233C68;
+  --border-strong: #60A5FA;
+  --success: #4ADE80;
+  --success-soft: rgba(74, 222, 128, 0.14);
+  --warning: #FBBF24;
+  --warning-soft: rgba(251, 191, 36, 0.14);
+  --error: #F87171;
+  --error-soft: rgba(248, 113, 113, 0.14);
+  --code-bg: #050C1A;
+  --shadow-sm: 2px 2px 0px rgba(0, 0, 0, 0.45);
+  --shadow-md: 3px 3px 0px rgba(2, 10, 28, 0.65);
+  --shadow-tactile: 4px 4px 0px rgba(56, 189, 248, 0.28);
+  --shadow-lg: 5px 5px 0px rgba(2, 10, 28, 0.7);
+}
+
+@theme inline {
+  --color-background: var(--bg);
+  --color-foreground: var(--text);
+  --color-primary: var(--primary);
+  --color-card: var(--card);
+  --color-border: var(--border);
+  --font-sans: var(--font-inter), "Inter", system-ui, sans-serif;
+  --font-serif: var(--font-newsreader), "Newsreader", Georgia, serif;
+  --font-mono: var(--font-jetbrains), "JetBrains Mono", ui-monospace, monospace;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  background-color: var(--bg);
+  background-image: radial-gradient(var(--bg-dot) 1.25px, transparent 1.25px);
+  background-size: 24px 24px;
+  color: var(--text);
+  font-family: var(--font-inter), "Inter", system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.font-editorial {
+  font-family: var(--font-newsreader), "Newsreader", Georgia, serif;
+}
+
+.font-code {
+  font-family: var(--font-jetbrains), "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+/* Tactile blueprint card matching the designed-to-scale vibe */
+.surface-card {
+  background-color: var(--card);
+  border: 1.5px solid var(--border);
+  border-radius: 16px;
+  box-shadow: var(--shadow-sm);
+}
+
+.surface-stage {
+  background-color: var(--card);
+  background-image: radial-gradient(var(--bg-dot) 1.1px, transparent 1.1px);
+  background-size: 20px 20px;
+  border: 2px solid var(--border-strong);
+  border-radius: 20px;
+  box-shadow: var(--shadow-tactile);
+}
+
+.surface-tactile {
+  background-color: var(--card);
+  border: 2px solid var(--border-strong);
+  border-radius: 16px;
+  box-shadow: var(--shadow-tactile);
+}
+
+.surface-card-hover {
+  background-color: var(--card);
+  border: 1.5px solid var(--border);
+  border-radius: 16px;
+  box-shadow: var(--shadow-sm);
+  transition: border-color 160ms ease, box-shadow 160ms ease, transform 160ms ease;
+}
+
+.surface-card-hover:hover {
+  border-color: var(--border-strong);
+  box-shadow: var(--shadow-tactile);
+  transform: translate(-1.5px, -1.5px);
+}
+
+.subtle-grid {
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(var(--bg-dot) 1.4px, transparent 1.4px);
+  background-size: 22px 22px;
+}
+
+/* Animated SVG data flow */
+@keyframes flowDash {
+  from {
+    stroke-dashoffset: 28;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.svg-flow {
+  stroke-dasharray: 8 6;
+  animation: flowDash 0.85s linear infinite;
+}
+
+@keyframes gentleBounce {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-3px); }
+}
+
+.svg-float {
+  animation: gentleBounce 2.6s ease-in-out infinite;
+}
+
+@keyframes ringPulse {
+  0% { opacity: 0.75; transform: scale(1); }
+  100% { opacity: 0; transform: scale(1.22); }
+}
+
+.svg-pulse-ring {
+  transform-origin: center;
+  transform-box: fill-box;
+  animation: ringPulse 1.5s ease-out infinite;
+}
+
+/* Custom sleek scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--primary);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .svg-flow,
+  .svg-float,
+  .svg-pulse-ring {
+    animation: none !important;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+html.reduce-motion .svg-flow,
+html.reduce-motion .svg-float,
+html.reduce-motion .svg-pulse-ring {
+  animation: none !important;
+}
+
+:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+@media print {
+  aside,
+  header,
+  .no-print {
+    display: none !important;
+  }
+  body,
+  html {
+    background: #ffffff !important;
+    color: #0f172a !important;
+  }
+  .surface-card,
+  .surface-stage,
+  .surface-tactile {
+    box-shadow: none !important;
+    border-color: #cbd5e1 !important;
+    break-inside: avoid;
+  }
+}
+
+@keyframes pulseSoft {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.55; }
+}
+.skeleton {
+  background: var(--card-hover);
+  animation: pulseSoft 1.4s ease-in-out infinite;
+  border-radius: 12px;
+}
