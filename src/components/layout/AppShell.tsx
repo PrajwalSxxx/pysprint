@@ -32,52 +32,36 @@ import {
   Bug,
   LogOut,
   Terminal,
+  ChevronDown,
 } from "lucide-react";
 import { useAuth } from "@/components/providers/AuthProvider";
 import { useTheme } from "@/components/providers/ThemeProvider";
 import { cn } from "@/lib/utils";
 import { ProgressBar } from "@/components/ui/primitives";
 
-const NAV_GROUPS = [
-  {
-    label: "Learn",
-    items: [
-      { label: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
-      { label: "My Learning", href: "/learn", icon: BookOpen },
-      { label: "5-Day Roadmap", href: "/roadmap", icon: Map },
-      { label: "Python Playground", href: "/playground", icon: Code2 },
-      { label: "Visual Learning Lab", href: "/visual-lab", icon: Eye },
-    ],
-  },
-  {
-    label: "Practise",
-    items: [
-      { label: "Practice Arena", href: "/practice", icon: Swords },
-      { label: "Daily Challenges", href: "/challenges", icon: Flame },
-      { label: "Debugging Lab", href: "/debugging", icon: Bug },
-      { label: "Mini Projects", href: "/projects", icon: FolderKanban },
-      { label: "Mock Tests", href: "/mock-tests", icon: ClipboardCheck },
-    ],
-  },
-  {
-    label: "Grow & Connect",
-    items: [
-      { label: "Study Groups", href: "/groups", icon: Users },
-      { label: "Leaderboard", href: "/leaderboard", icon: Trophy },
-      { label: "AI Tutor", href: "/ai-tutor", icon: Sparkles },
-      { label: "Interview Prep", href: "/interview", icon: Briefcase },
-      { label: "Revision Notes", href: "/notes", icon: FileText },
-      { label: "Bookmarks", href: "/bookmarks", icon: Bookmark },
-      { label: "Certificates", href: "/certificates", icon: Award },
-    ],
-  },
-  {
-    label: "Account",
-    items: [
-      { label: "Profile", href: "/profile", icon: User },
-      { label: "Settings", href: "/settings", icon: Settings },
-    ],
-  },
+const PRIMARY_NAV = [
+  { label: "Home", href: "/dashboard", icon: LayoutDashboard },
+  { label: "5-Day Roadmap", href: "/roadmap", icon: Map },
+  { label: "Visual Lab", href: "/visual-lab", icon: Eye },
+  { label: "Practice Arena", href: "/practice", icon: Swords },
+  { label: "Playground", href: "/playground", icon: Code2 },
+  { label: "Study Groups", href: "/groups", icon: Users },
+  { label: "AI Tutor", href: "/ai-tutor", icon: Sparkles },
+];
+
+const MORE_NAV = [
+  { label: "All 60 Lessons", href: "/learn", icon: BookOpen },
+  { label: "Daily Challenges", href: "/challenges", icon: Flame },
+  { label: "Debugging Lab", href: "/debugging", icon: Bug },
+  { label: "Mini Projects", href: "/projects", icon: FolderKanban },
+  { label: "Mock Tests", href: "/mock-tests", icon: ClipboardCheck },
+  { label: "Leaderboard", href: "/leaderboard", icon: Trophy },
+  { label: "Interview Prep", href: "/interview", icon: Briefcase },
+  { label: "Revision Notes", href: "/notes", icon: FileText },
+  { label: "Bookmarks", href: "/bookmarks", icon: Bookmark },
+  { label: "Certificates", href: "/certificates", icon: Award },
+  { label: "Profile", href: "/profile", icon: User },
+  { label: "Settings", href: "/settings", icon: Settings },
 ];
 
 interface SearchResult {
@@ -94,6 +78,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const { theme, toggleTheme } = useTheme();
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [moreOpen, setMoreOpen] = useState(false);
   const [cmdOpen, setCmdOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<SearchResult[]>([]);
@@ -107,6 +92,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     setMobileOpen(false);
+    if (MORE_NAV.some((item) => pathname === item.href || pathname.startsWith(item.href + "/"))) {
+      setMoreOpen(true);
+    }
   }, [pathname]);
 
   useEffect(() => {
@@ -126,7 +114,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       .catch(() => {});
   }, [user, pathname]);
 
-  // Global Ctrl+K Command Palette
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
@@ -151,24 +138,50 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     return () => clearTimeout(t);
   }, [cmdOpen, query]);
 
+  const renderNavLink = (item: { label: string; href: string; icon: React.ComponentType<{ className?: string }> }) => {
+    const Icon = item.icon;
+    const active =
+      pathname === item.href ||
+      pathname.startsWith(item.href + "/") ||
+      (item.href === "/roadmap" && pathname.startsWith("/lessons/"));
+
+    return (
+      <Link
+        key={item.href}
+        href={item.href}
+        title={collapsed ? item.label : undefined}
+        className={cn(
+          "flex items-center gap-2.5 rounded-xl px-3 py-2 text-[13px] font-medium transition-colors",
+          collapsed && "justify-center px-0",
+          active
+            ? "bg-[var(--soft-bg)] text-[var(--primary)] font-semibold"
+            : "text-[var(--text-secondary)] hover:bg-[var(--card-hover)] hover:text-[var(--text)]"
+        )}
+      >
+        <Icon className="h-4 w-4 shrink-0" />
+        {!collapsed && <span className="truncate">{item.label}</span>}
+      </Link>
+    );
+  };
+
   const SidebarContent = (
     <div className="flex h-full flex-col">
       {/* Brand header */}
-      <div className="flex h-14 items-center justify-between border-b border-[var(--border)] px-3">
+      <div className="flex h-14 items-center justify-between border-b border-[var(--border)] px-3.5">
         <Link href="/dashboard" className="flex items-center gap-2.5 overflow-hidden">
-          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border-2 border-[var(--border-strong)] bg-[var(--primary)] text-white shadow-[1.5px_1.5px_0px_var(--border-strong)] dark:text-[#081326]">
+          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[var(--primary)] text-white dark:text-[#081224]">
             <Terminal className="h-4 w-4" />
           </div>
           {!collapsed && (
             <div className="truncate">
               <div className="text-sm font-bold leading-none text-[var(--text)]">PySprint</div>
-              <div className="mt-0.5 text-[10px] text-[var(--text-secondary)]">5-Day Python Lab</div>
+              <div className="mt-0.5 text-[10px] text-[var(--text-secondary)]">Master Python in 5 Days</div>
             </div>
           )}
         </Link>
         <button
           onClick={() => setCollapsed((v) => !v)}
-          className="hidden h-7 w-7 items-center justify-center rounded-lg text-[var(--text-secondary)] hover:bg-[var(--card-hover)] hover:text-[var(--text)] lg:flex"
+          className="hidden h-7 w-7 items-center justify-center rounded-lg text-[var(--text-secondary)] hover:bg-[var(--card-hover)] hover:text-[var(--text)] lg:flex cursor-pointer"
           title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
         >
           {collapsed ? <PanelLeftOpen className="h-4 w-4" /> : <PanelLeftClose className="h-4 w-4" />}
@@ -181,19 +194,19 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </button>
       </div>
 
-      {/* Compact search button */}
-      <div className="p-2.5">
+      {/* Quick search */}
+      <div className="p-3">
         <button
           onClick={() => setCmdOpen(true)}
           className={cn(
-            "flex w-full items-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--bg)] px-2.5 py-2 text-xs text-[var(--text-secondary)] hover:border-[var(--primary)] transition-colors cursor-pointer",
+            "flex w-full items-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--bg)] px-3 py-2 text-xs text-[var(--text-secondary)] hover:border-[var(--primary)] transition-colors cursor-pointer",
             collapsed && "justify-center px-0"
           )}
         >
           <Search className="h-3.5 w-3.5 shrink-0" />
           {!collapsed && (
             <>
-              <span className="flex-1 text-left">Search...</span>
+              <span className="flex-1 text-left">Jump to...</span>
               <kbd className="rounded bg-[var(--card)] px-1.5 py-0.5 text-[10px] font-medium border border-[var(--border)]">
                 Ctrl K
               </kbd>
@@ -202,55 +215,42 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </button>
       </div>
 
-      {/* Navigation items */}
-      <nav className="flex-1 overflow-y-auto px-2 pb-3 space-y-4">
-        {NAV_GROUPS.map((group) => (
-          <div key={group.label}>
-            {!collapsed && (
-              <div className="mb-1 px-2.5 text-[10px] font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
-                {group.label}
-              </div>
-            )}
-            <div className="space-y-0.5">
-              {group.items.map((item) => {
-                const Icon = item.icon;
-                const active = pathname === item.href || pathname.startsWith(item.href + "/");
-                return (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    title={collapsed ? item.label : undefined}
-                    className={cn(
-                      "flex items-center gap-2.5 rounded-xl px-2.5 py-2 text-[13px] font-medium transition-all",
-                      collapsed && "justify-center px-0",
-                      active
-                        ? "bg-[var(--soft-bg)] text-[var(--primary)] border border-[var(--border-strong)] shadow-[1.5px_1.5px_0px_var(--border-strong)] font-semibold"
-                        : "text-[var(--text-secondary)] border border-transparent hover:bg-[var(--card-hover)] hover:text-[var(--text)]"
-                    )}
-                  >
-                    <Icon className="h-4 w-4 shrink-0" />
-                    {!collapsed && <span className="truncate">{item.label}</span>}
-                  </Link>
-                );
-              })}
-            </div>
-          </div>
-        ))}
+      {/* Calm Streamlined Navigation */}
+      <nav className="flex-1 overflow-y-auto px-2.5 pb-3 space-y-1">
+        <div className="space-y-0.5">{PRIMARY_NAV.map(renderNavLink)}</div>
+
+        <div className="pt-3">
+          {!collapsed ? (
+            <button
+              onClick={() => setMoreOpen((v) => !v)}
+              className="flex w-full items-center justify-between rounded-xl px-3 py-2 text-xs font-semibold text-[var(--text-secondary)] hover:bg-[var(--card-hover)] hover:text-[var(--text)] cursor-pointer"
+            >
+              <span>More Tools</span>
+              <ChevronDown className={cn("h-3.5 w-3.5 transition-transform", moreOpen && "rotate-180")} />
+            </button>
+          ) : (
+            <div className="my-2 border-t border-[var(--border)]" />
+          )}
+
+          {(moreOpen || collapsed) && (
+            <div className="mt-1 space-y-0.5">{MORE_NAV.map(renderNavLink)}</div>
+          )}
+        </div>
       </nav>
 
       {/* Bottom learner status card */}
-      <div className="border-t border-[var(--border)] p-2.5">
+      <div className="border-t border-[var(--border)] p-3">
         {!collapsed && user && (
           <div className="mb-2.5 rounded-xl bg-[var(--bg)] p-2.5 border border-[var(--border)]">
             <div className="flex items-center justify-between text-[11px]">
               <span className="font-semibold text-[var(--text)]">Day {summary.currentDay} of 5</span>
-              <span className="text-[var(--primary)] font-semibold">{summary.overallPercent}%</span>
+              <span className="font-semibold text-[var(--primary)]">{summary.overallPercent}%</span>
             </div>
             <ProgressBar value={summary.overallPercent} className="mt-1.5 h-1.5" />
             <div className="mt-2 flex items-center justify-between text-[10px] text-[var(--text-secondary)]">
               <span>{summary.problemsSolved}/{summary.problemsTotal} solved</span>
               <span className="flex items-center gap-1 text-[var(--warning)] font-medium">
-                <Flame className="h-3 w-3" /> {summary.streakDays}d
+                <Flame className="h-3 w-3" /> {summary.streakDays}d streak
               </span>
             </div>
           </div>
@@ -310,7 +310,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <aside
         className={cn(
           "sticky top-0 hidden h-screen shrink-0 border-r border-[var(--border)] bg-[var(--sidebar)] transition-all duration-200 lg:block no-print",
-          collapsed ? "w-[68px]" : "w-[248px]"
+          collapsed ? "w-[68px]" : "w-[244px]"
         )}
       >
         {SidebarContent}
@@ -333,7 +333,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
       {/* Main area */}
       <div className="flex min-w-0 flex-1 flex-col">
-        {/* Mobile top header */}
         <header className="sticky top-0 z-30 flex h-13 items-center justify-between border-b border-[var(--border)] bg-[var(--sidebar)]/90 px-4 backdrop-blur-md lg:hidden no-print">
           <button
             onClick={() => setMobileOpen(true)}
@@ -354,7 +353,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </button>
         </header>
 
-        <main className="mx-auto w-full max-w-[1440px] flex-1 px-4 py-6 sm:px-6 lg:px-8">
+        <main className="mx-auto w-full max-w-[1320px] flex-1 px-4 py-6 sm:px-6 lg:px-8">
           {children}
         </main>
       </div>

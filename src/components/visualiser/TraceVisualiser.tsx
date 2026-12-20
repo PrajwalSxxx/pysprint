@@ -124,9 +124,22 @@ export function TraceVisualiser({
   }
 
   return (
-    <div className="flex flex-col gap-3">
+    <div
+      className="flex flex-col gap-3"
+      tabIndex={0}
+      onKeyDown={(e) => {
+        if (frames.length === 0) return;
+        if (e.key === "ArrowRight") {
+          setPlaying(false);
+          setStepIdx((i) => Math.min(frames.length - 1, i + 1));
+        } else if (e.key === "ArrowLeft") {
+          setPlaying(false);
+          setStepIdx((i) => Math.max(0, i - 1));
+        }
+      }}
+    >
       {/* Controls Bar */}
-      <div className="surface-tactile flex flex-wrap items-center justify-between gap-2 px-3 py-2.5">
+      <div className="surface-card flex flex-wrap items-center justify-between gap-2 px-3 py-2.5">
         <div className="flex items-center gap-1.5">
           <Button
             size="sm"

@@ -419,15 +419,15 @@ export function BlueprintStoryboard({
       }}
     >
       <div className={`grid gap-4 ${compact ? "grid-cols-1 lg:grid-cols-12" : "grid-cols-1 lg:grid-cols-12"}`}>
-        {/* Left Narrative Rail (exact Designed-to-Scale feel) */}
-        <div className="lg:col-span-5 surface-tactile flex flex-col justify-between p-5">
+        {/* Left Narrative Rail (clean & calm) */}
+        <div className="lg:col-span-5 surface-card flex flex-col justify-between p-5">
           <div>
             <div className="flex items-center justify-between gap-2">
-              <span className="inline-flex items-center gap-1.5 rounded-full border-2 border-[var(--border-strong)] bg-[var(--soft-bg)] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[var(--primary)]">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--soft-bg)] px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-[var(--primary)]">
                 <Sparkles className="h-3 w-3" /> {story.label}
               </span>
-              <span className="font-code text-[11px] font-bold text-[var(--text-secondary)]">
-                STEP {step + 1} / {story.steps.length}
+              <span className="font-code text-[11px] font-semibold text-[var(--text-secondary)]">
+                Step {step + 1} of {story.steps.length}
               </span>
             </div>
 
@@ -440,9 +440,9 @@ export function BlueprintStoryboard({
                 transition={{ duration: 0.18 }}
                 className="mt-4"
               >
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
                   {activeStep.badge && (
-                    <span className="rounded-md border border-[var(--border-strong)] bg-[var(--amber-pastel)] px-1.5 py-0.5 text-[10px] font-bold text-[#0F2447] dark:text-[#F0F6FF]">
+                    <span className="rounded-md bg-[var(--soft-bg)] px-2 py-0.5 text-[10px] font-bold text-[var(--primary)]">
                       {activeStep.badge}
                     </span>
                   )}
@@ -455,7 +455,7 @@ export function BlueprintStoryboard({
                   {activeStep.explanation}
                 </p>
 
-                <div className="mt-3.5 rounded-xl border-2 border-[var(--border)] bg-[var(--soft-bg)]/60 px-3 py-2 text-xs text-[var(--text)]">
+                <div className="mt-3.5 rounded-xl border border-[var(--soft)] bg-[var(--soft-bg)]/55 px-3.5 py-2.5 text-xs text-[var(--text)]">
                   <strong className="text-[var(--primary)]">Key idea:</strong> {activeStep.takeaway}
                 </div>
               </motion.div>
@@ -463,14 +463,14 @@ export function BlueprintStoryboard({
           </div>
 
           {/* Synchronized mini code */}
-          <div className="font-code mt-4 overflow-hidden rounded-xl border-2 border-[var(--border-strong)] bg-[var(--code-bg)] p-3 text-[12px] leading-6 text-[#CBD5E1]">
+          <div className="font-code mt-4 overflow-hidden rounded-xl bg-[var(--code-bg)] p-3.5 text-[12px] leading-6 text-[#CBD5E1]">
             {story.code.map((ln, idx) => {
               const isAct = activeStep.codeLine === idx + 1;
               return (
                 <div
                   key={idx}
-                  className={`flex rounded px-1.5 transition-colors ${
-                    isAct ? "bg-[#2563EB]/45 text-white font-semibold" : ""
+                  className={`flex rounded-md px-2 transition-colors ${
+                    isAct ? "bg-[#2563EB]/50 text-white font-semibold" : ""
                   }`}
                 >
                   <span className="w-5 shrink-0 select-none text-blue-300/60">{idx + 1}</span>
@@ -484,11 +484,11 @@ export function BlueprintStoryboard({
         {/* Right Interactive Blueprint Stage */}
         <div className="lg:col-span-7 surface-stage relative flex flex-col justify-between overflow-hidden p-3 sm:p-4">
           <div className="flex items-center justify-between px-2 pb-1">
-            <span className="text-[11px] font-semibold text-[var(--text-secondary)]">
-              Click any node to jump straight to that step
+            <span className="text-[11px] font-medium text-[var(--text-secondary)]">
+              Click any box to jump to that step
             </span>
             <span className="font-code hidden text-[10px] text-[var(--text-secondary)] sm:inline">
-              Keys: ← → Step · Space Play
+              ← → Step · Space Auto-play
             </span>
           </div>
 
@@ -508,17 +508,19 @@ export function BlueprintStoryboard({
                 markerHeight="6.5"
                 orient="auto-start-reverse"
               >
-                <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--border-strong)" />
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--primary)" />
               </marker>
             </defs>
 
-            {/* Connectors */}
+            {/* Connectors + travelling data packet */}
             {story.edges.map((edge, idx) => {
               const a = getCenter(edge.from);
               const b = getCenter(edge.to);
               const isHot = edge.from === activeStep.activeNode || edge.to === activeStep.activeNode;
+              const isIncoming = edge.to === activeStep.activeNode;
               const mx = (a.x + b.x) / 2;
               const my = (a.y + b.y) / 2 - (edge.from === 2 && edge.to === 1 ? 42 : 0);
+              const pathId = `edge-${story.id}-${idx}`;
               const pathD =
                 edge.from === 2 && edge.to === 1
                   ? `M ${a.x} ${a.y - 34} Q ${mx} ${my - 40} ${b.x} ${b.y - 34}`
@@ -527,14 +529,20 @@ export function BlueprintStoryboard({
               return (
                 <g key={idx}>
                   <path
+                    id={pathId}
                     d={pathD}
                     fill="none"
                     stroke={isHot ? "var(--primary)" : "var(--border)"}
-                    strokeWidth={isHot ? 3 : 2.2}
+                    strokeWidth={isHot ? 2.8 : 2}
                     strokeLinecap="round"
                     markerEnd={`url(#arrow-${story.id})`}
                     className={isHot ? "svg-flow" : ""}
                   />
+                  {isIncoming && (
+                    <circle r="4.5" fill="var(--primary)" stroke="#FFFFFF" strokeWidth="1.5">
+                      <animateMotion dur="1.2s" repeatCount="indefinite" path={pathD} />
+                    </circle>
+                  )}
                   {edge.label && (
                     <g transform={`translate(${mx}, ${edge.from === 2 && edge.to === 1 ? my - 50 : my - 10})`}>
                       <rect
@@ -545,13 +553,13 @@ export function BlueprintStoryboard({
                         rx={6}
                         fill="var(--card)"
                         stroke={isHot ? "var(--primary)" : "var(--border)"}
-                        strokeWidth="1.4"
+                        strokeWidth="1.2"
                       />
                       <text
                         textAnchor="middle"
                         y="2.5"
                         fontSize="9.5"
-                        fontWeight="700"
+                        fontWeight="600"
                         fill={isHot ? "var(--primary)" : "var(--text-secondary)"}
                       >
                         {edge.label}
@@ -579,18 +587,16 @@ export function BlueprintStoryboard({
                   style={{ cursor: targetStepIdx >= 0 ? "pointer" : "default" }}
                   className={isActive ? "svg-float" : ""}
                 >
-                  {/* Hard tactile offset shadow */}
                   <rect
-                    x={node.x + 4}
-                    y={node.y + 4}
+                    x={node.x + 3}
+                    y={node.y + 3}
                     width={node.w}
                     height={node.h}
                     rx={14}
-                    fill={isActive ? "#2563EB" : "var(--border-strong)"}
-                    opacity={isActive ? 0.35 : 0.16}
+                    fill={isActive ? "#2563EB" : "#0F2447"}
+                    opacity={isActive ? 0.28 : 0.1}
                   />
 
-                  {/* Pulse ring on active node */}
                   {isActive && (
                     <rect
                       x={node.x - 4}
@@ -600,12 +606,11 @@ export function BlueprintStoryboard({
                       rx={17}
                       fill="none"
                       stroke="var(--primary)"
-                      strokeWidth="2.5"
+                      strokeWidth="2"
                       className="svg-pulse-ring"
                     />
                   )}
 
-                  {/* Main card */}
                   <rect
                     x={node.x}
                     y={node.y}
@@ -613,11 +618,10 @@ export function BlueprintStoryboard({
                     height={node.h}
                     rx={14}
                     fill={node.fill}
-                    stroke={isActive ? "var(--primary)" : "var(--border-strong)"}
-                    strokeWidth={isActive ? 3 : 2}
+                    stroke={isActive ? "var(--primary)" : "#1E3A6E"}
+                    strokeWidth={isActive ? 2.5 : 1.6}
                   />
 
-                  {/* Top subtle highlight tab */}
                   <text
                     x={node.x + node.w / 2}
                     y={node.y + node.h / 2 - 4}
@@ -643,12 +647,12 @@ export function BlueprintStoryboard({
             })}
           </svg>
 
-          {/* Floating Tactile Bottom Step Controller */}
-          <div className="mt-2 flex flex-wrap items-center justify-between gap-2 rounded-2xl border-2 border-[var(--border-strong)] bg-[var(--card)] px-3 py-2 shadow-[2px_2px_0px_var(--border-strong)]">
+          {/* Clean Floating Step Controller */}
+          <div className="mt-2 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[var(--border)] bg-[var(--card)]/95 px-3 py-2 shadow-sm">
             <div className="flex items-center gap-1.5">
               <button
                 onClick={() => { setPlaying(false); setStep(0); }}
-                className="flex h-8 w-8 items-center justify-center rounded-xl border border-[var(--border)] text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text)] cursor-pointer"
+                className="flex h-8 w-8 items-center justify-center rounded-xl text-[var(--text-secondary)] hover:bg-[var(--card-hover)] hover:text-[var(--text)] cursor-pointer"
                 title="Restart"
               >
                 <RotateCcw className="h-3.5 w-3.5" />
@@ -656,7 +660,7 @@ export function BlueprintStoryboard({
               <button
                 disabled={step === 0}
                 onClick={() => { setPlaying(false); setStep((s) => Math.max(0, s - 1)); }}
-                className="flex h-8 items-center gap-1 rounded-xl border-2 border-[var(--border)] px-2.5 text-xs font-semibold hover:border-[var(--border-strong)] disabled:opacity-40 cursor-pointer"
+                className="flex h-8 items-center gap-1 rounded-xl border border-[var(--border)] px-2.5 text-xs font-medium hover:bg-[var(--card-hover)] disabled:opacity-40 cursor-pointer"
               >
                 <ChevronLeft className="h-3.5 w-3.5" /> Prev
               </button>
@@ -667,12 +671,12 @@ export function BlueprintStoryboard({
                 <button
                   key={i}
                   onClick={() => { setPlaying(false); setStep(i); }}
-                  className={`flex h-7 w-7 items-center justify-center rounded-lg border text-xs font-bold transition-all cursor-pointer ${
+                  className={`flex h-7 w-7 items-center justify-center rounded-lg text-xs font-semibold transition-all cursor-pointer ${
                     i === step
-                      ? "border-[var(--border-strong)] bg-[var(--primary)] text-white scale-105 shadow-[1.5px_1.5px_0px_var(--border-strong)] dark:text-[#081326]"
+                      ? "bg-[var(--primary)] text-white shadow-sm scale-105 dark:text-[#081224]"
                       : i < step
-                      ? "border-[var(--primary)] bg-[var(--soft-bg)] text-[var(--primary)]"
-                      : "border-[var(--border)] bg-[var(--bg)] text-[var(--text-secondary)]"
+                      ? "bg-[var(--soft-bg)] text-[var(--primary)]"
+                      : "bg-[var(--bg)] text-[var(--text-secondary)] hover:bg-[var(--card-hover)]"
                   }`}
                 >
                   {i + 1}
@@ -686,7 +690,7 @@ export function BlueprintStoryboard({
                   if (step >= story.steps.length - 1) setStep(0);
                   setPlaying((p) => !p);
                 }}
-                className="flex h-8 items-center gap-1 rounded-xl border-2 border-[var(--border-strong)] bg-[var(--soft-bg)] px-2.5 text-xs font-bold text-[var(--primary)] hover:bg-[var(--soft)] cursor-pointer"
+                className="flex h-8 items-center gap-1 rounded-xl bg-[var(--soft-bg)] px-2.5 text-xs font-semibold text-[var(--primary)] hover:bg-[var(--soft)] cursor-pointer"
               >
                 {playing ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
                 {playing ? "Pause" : "Auto"}
@@ -694,7 +698,7 @@ export function BlueprintStoryboard({
               <button
                 disabled={step >= story.steps.length - 1}
                 onClick={() => { setPlaying(false); setStep((s) => Math.min(story.steps.length - 1, s + 1)); }}
-                className="flex h-8 items-center gap-1 rounded-xl border-2 border-[var(--border-strong)] bg-[var(--primary)] px-3 text-xs font-bold text-white shadow-[1.5px_1.5px_0px_var(--border-strong)] disabled:opacity-40 cursor-pointer dark:text-[#081326]"
+                className="flex h-8 items-center gap-1 rounded-xl bg-[var(--primary)] px-3 text-xs font-semibold text-white shadow-sm disabled:opacity-40 cursor-pointer dark:text-[#081224]"
               >
                 Next <ChevronRight className="h-3.5 w-3.5" />
               </button>

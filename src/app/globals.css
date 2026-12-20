@@ -1,64 +1,64 @@
 @import "tailwindcss";
 
 :root {
-  /* Blueprint Ice & Electric Blue — Inspired by tactile interactive architecture courses */
-  --bg: #EEF4FC;
-  --bg-dot: #C7D7EE;
-  --sidebar: #F6F9FE;
+  /* Calm Blueprint Ice & Crisp White — Inspired by Designed to Scale + Claude */
+  --bg: #F4F8FD;
+  --bg-dot: #D2E0F3;
+  --sidebar: #FFFFFF;
   --card: #FFFFFF;
-  --card-hover: #E6EFFB;
+  --card-hover: #EDF4FD;
   --ink: #0F2447;
   --primary: #2563EB;
   --primary-hover: #1D4ED8;
   --secondary: #3B82F6;
   --accent: #0284C7;
-  --soft: #BFDBFE;
-  --soft-bg: #E0ECFF;
+  --soft: #C7DDFC;
+  --soft-bg: #EBF3FE;
   --sky-pastel: #BAE6FD;
   --indigo-pastel: #C7D2FE;
   --cyan-pastel: #A5F3FC;
   --amber-pastel: #FDE68A;
   --mint-pastel: #BBF7D0;
   --rose-pastel: #FECACA;
-  --text: #0F2447;
-  --text-secondary: #475D82;
-  --border: #C4D4EB;
-  --border-strong: #0F2447;
-  --success: #15803D;
+  --text: #0F172A;
+  --text-secondary: #5B6E8C;
+  --border: #DCE6F4;
+  --border-strong: #1E3A6E;
+  --success: #16A34A;
   --success-soft: #DCFCE7;
-  --warning: #B45309;
+  --warning: #D97706;
   --warning-soft: #FEF3C7;
-  --error: #B91C1C;
+  --error: #DC2626;
   --error-soft: #FEE2E2;
-  --code-bg: #0D1B35;
-  --shadow-sm: 2px 2px 0px #0F244718;
-  --shadow-md: 3px 3px 0px #0F244726;
-  --shadow-tactile: 4px 4px 0px #0F2447;
-  --shadow-lg: 5px 5px 0px #1E40AF33;
+  --code-bg: #0F1D36;
+  --shadow-sm: 0 1px 3px rgba(15, 36, 71, 0.04);
+  --shadow-md: 0 6px 20px rgba(37, 99, 235, 0.07);
+  --shadow-tactile: 3px 3px 0px rgba(30, 58, 110, 0.14);
+  --shadow-lg: 0 12px 30px rgba(37, 99, 235, 0.1);
 }
 
 html.dark {
-  --bg: #081326;
-  --bg-dot: #1A2F54;
-  --sidebar: #0C1A33;
-  --card: #102140;
-  --card-hover: #162C54;
-  --ink: #DCEBFF;
+  --bg: #081224;
+  --bg-dot: #192D50;
+  --sidebar: #0C182E;
+  --card: #10203C;
+  --card-hover: #162B4E;
+  --ink: #E2EEFF;
   --primary: #60A5FA;
   --primary-hover: #93C5FD;
   --secondary: #38BDF8;
   --accent: #38BDF8;
-  --soft: rgba(96, 165, 250, 0.24);
-  --soft-bg: rgba(96, 165, 250, 0.12);
-  --sky-pastel: rgba(56, 189, 248, 0.22);
-  --indigo-pastel: rgba(129, 140, 248, 0.22);
-  --cyan-pastel: rgba(34, 211, 238, 0.22);
-  --amber-pastel: rgba(251, 191, 36, 0.22);
-  --mint-pastel: rgba(74, 222, 128, 0.22);
-  --rose-pastel: rgba(248, 113, 113, 0.22);
-  --text: #F0F6FF;
-  --text-secondary: #92A9CC;
-  --border: #233C68;
+  --soft: rgba(96, 165, 250, 0.22);
+  --soft-bg: rgba(96, 165, 250, 0.11);
+  --sky-pastel: rgba(56, 189, 248, 0.24);
+  --indigo-pastel: rgba(129, 140, 248, 0.24);
+  --cyan-pastel: rgba(34, 211, 238, 0.24);
+  --amber-pastel: rgba(251, 191, 36, 0.24);
+  --mint-pastel: rgba(74, 222, 128, 0.24);
+  --rose-pastel: rgba(248, 113, 113, 0.24);
+  --text: #F1F6FF;
+  --text-secondary: #93A8C8;
+  --border: #20375E;
   --border-strong: #60A5FA;
   --success: #4ADE80;
   --success-soft: rgba(74, 222, 128, 0.14);
@@ -67,10 +67,10 @@ html.dark {
   --error: #F87171;
   --error-soft: rgba(248, 113, 113, 0.14);
   --code-bg: #050C1A;
-  --shadow-sm: 2px 2px 0px rgba(0, 0, 0, 0.45);
-  --shadow-md: 3px 3px 0px rgba(2, 10, 28, 0.65);
-  --shadow-tactile: 4px 4px 0px rgba(56, 189, 248, 0.28);
-  --shadow-lg: 5px 5px 0px rgba(2, 10, 28, 0.7);
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.28);
+  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.35);
+  --shadow-tactile: 3px 3px 0px rgba(56, 189, 248, 0.18);
+  --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.45);
 }
 
 @theme inline {
@@ -91,8 +91,6 @@ html.dark {
 html,
 body {
   background-color: var(--bg);
-  background-image: radial-gradient(var(--bg-dot) 1.25px, transparent 1.25px);
-  background-size: 24px 24px;
   color: var(--text);
   font-family: var(--font-inter), "Inter", system-ui, -apple-system, sans-serif;
   -webkit-font-smoothing: antialiased;
@@ -107,52 +105,51 @@ body {
   font-family: var(--font-jetbrains), "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 }
 
-/* Tactile blueprint card matching the designed-to-scale vibe */
+/* Calm, spacious card surfaces */
 .surface-card {
   background-color: var(--card);
-  border: 1.5px solid var(--border);
+  border: 1px solid var(--border);
   border-radius: 16px;
   box-shadow: var(--shadow-sm);
 }
 
+/* Diagram canvas keeps the signature blueprint dot-grid */
 .surface-stage {
   background-color: var(--card);
-  background-image: radial-gradient(var(--bg-dot) 1.1px, transparent 1.1px);
+  background-image: radial-gradient(var(--bg-dot) 1.2px, transparent 1.2px);
   background-size: 20px 20px;
-  border: 2px solid var(--border-strong);
+  border: 1.5px solid var(--border);
   border-radius: 20px;
-  box-shadow: var(--shadow-tactile);
+  box-shadow: var(--shadow-md);
 }
 
 .surface-tactile {
   background-color: var(--card);
-  border: 2px solid var(--border-strong);
-  border-radius: 16px;
-  box-shadow: var(--shadow-tactile);
+  border: 1.5px solid var(--border);
+  border-radius: 18px;
+  box-shadow: var(--shadow-md);
 }
 
 .surface-card-hover {
   background-color: var(--card);
-  border: 1.5px solid var(--border);
+  border: 1px solid var(--border);
   border-radius: 16px;
   box-shadow: var(--shadow-sm);
-  transition: border-color 160ms ease, box-shadow 160ms ease, transform 160ms ease;
+  transition: border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease;
 }
 
 .surface-card-hover:hover {
-  border-color: var(--border-strong);
-  box-shadow: var(--shadow-tactile);
-  transform: translate(-1.5px, -1.5px);
+  border-color: var(--primary);
+  box-shadow: var(--shadow-md);
+  transform: translateY(-2px);
 }
 
 .subtle-grid {
   background-color: var(--bg);
-  background-image:
-    radial-gradient(var(--bg-dot) 1.4px, transparent 1.4px);
-  background-size: 22px 22px;
+  background-image: radial-gradient(var(--bg-dot) 1.2px, transparent 1.2px);
+  background-size: 24px 24px;
 }
 
-/* Animated SVG data flow */
 @keyframes flowDash {
   from {
     stroke-dashoffset: 28;
@@ -177,20 +174,19 @@ body {
 }
 
 @keyframes ringPulse {
-  0% { opacity: 0.75; transform: scale(1); }
-  100% { opacity: 0; transform: scale(1.22); }
+  0% { opacity: 0.7; transform: scale(1); }
+  100% { opacity: 0; transform: scale(1.16); }
 }
 
 .svg-pulse-ring {
   transform-origin: center;
   transform-box: fill-box;
-  animation: ringPulse 1.5s ease-out infinite;
+  animation: ringPulse 1.6s ease-out infinite;
 }
 
-/* Custom sleek scrollbars */
 ::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+  width: 7px;
+  height: 7px;
 }
 ::-webkit-scrollbar-track {
   background: transparent;

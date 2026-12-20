@@ -5,15 +5,12 @@ import Link from "next/link";
 import {
   ArrowRight,
   Flame,
-  Trophy,
-  Clock,
-  Target,
   CheckCircle2,
-  AlertCircle,
   Users,
   BookOpen,
   Code2,
-  Sparkles,
+  Eye,
+  Clock,
 } from "lucide-react";
 import {
   ResponsiveContainer,
@@ -33,7 +30,6 @@ interface DashboardData {
     xp: number;
     streakDays: number;
     dailyStudyHours: number;
-    learningGoal: string;
     isGuest: boolean;
   };
   currentDay: number;
@@ -42,11 +38,6 @@ interface DashboardData {
   lessonsTotal: number;
   problemsSolved: number;
   problemsTotal: number;
-  independentSolved: number;
-  debugCompleted: number;
-  debugTotal: number;
-  projectsCompleted: number;
-  projectsTotal: number;
   accuracyPercent: number;
   totalAttempts: number;
   totalTimeSeconds: number;
@@ -63,18 +54,18 @@ interface DashboardData {
   recentSubmissions: Array<{
     problem_slug: string;
     topic: string;
-    difficulty: string;
     status: string;
     created_at: string;
   }>;
-  weakTopics: Array<{ topic: string; accuracy: number; attempts: number }>;
-  groups: Array<{ id: string; name: string; invite_code: string; member_count: number }>;
-  heatmap: Array<{ date: string; label: string; xp: number; solved: number; lessons: number }>;
+  weakTopics: Array<{ topic: string; accuracy: number }>;
+  groups: Array<{ id: string; name: string; member_count: number }>;
+  heatmap: Array<{ date: string; label: string; xp: number }>;
 }
 
 export default function DashboardPage() {
   const [data, setData] = useState<DashboardData | null>(null);
   const [loading, setLoading] = useState(true);
+  const [sideTab, setSideTab] = useState<"recent" | "revise" | "groups">("recent");
 
   useEffect(() => {
     fetch("/api/dashboard", { cache: "no-store" })
@@ -85,47 +76,45 @@ export default function DashboardPage() {
 
   if (loading || !data) {
     return (
-      <div className="space-y-6">
-        <div className="skeleton h-28 w-full" />
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {[1, 2, 3, 4].map((i) => (
-            <div key={i} className="skeleton h-24 w-full" />
-          ))}
+      <div className="space-y-5">
+        <div className="skeleton h-32 w-full" />
+        <div className="grid gap-4 sm:grid-cols-3">
+          {[1, 2, 3].map((i) => <div key={i} className="skeleton h-24 w-full" />)}
         </div>
-        <div className="skeleton h-64 w-full" />
+        <div className="skeleton h-56 w-full" />
       </div>
     );
   }
 
-  const dailyTargetProblems = data.user.dailyStudyHours <= 2 ? 4 : 8;
-
   return (
     <div className="space-y-6">
-      {/* Greeting & Continue Hero */}
-      <div className="surface-card flex flex-col gap-6 p-6 md:flex-row md:items-center md:justify-between">
+      {/* Calm "Up Next" Focus Card */}
+      <Card className="flex flex-col gap-6 p-6 md:flex-row md:items-center md:justify-between">
         <div className="space-y-2">
           <div className="flex flex-wrap items-center gap-2">
             <Badge variant="blue">Day {data.currentDay} of 5</Badge>
             {data.user.isGuest && (
               <Link href="/register">
-                <Badge variant="warning">Guest Mode — Register to sync account</Badge>
+                <Badge variant="warning">Guest Mode · Save account →</Badge>
               </Link>
             )}
           </div>
           <h1 className="font-editorial text-2xl font-semibold sm:text-3xl">
-            Welcome back, {data.user.displayName}
+            Hi {data.user.displayName}, ready to continue?
           </h1>
           <p className="text-sm text-[var(--text-secondary)]">
-            Continue where you left off: <strong className="text-[var(--text)]">{data.nextLesson.title}</strong> (Day {data.nextLesson.day} · {data.nextLesson.topic})
+            Up next: <strong className="text-[var(--text)]">{data.nextLesson.title}</strong> ({data.nextLesson.topic})
           </p>
           <div className="flex flex-wrap gap-2.5 pt-2">
             <Link href={`/lessons/${data.nextLesson.slug}`}>
               <Button>
-                Continue Learning <ArrowRight className="h-4 w-4" />
+                Continue Lesson <ArrowRight className="h-4 w-4" />
               </Button>
             </Link>
             <Link href="/visual-lab">
-              <Button variant="outline">Open Visual Lab</Button>
+              <Button variant="outline">
+                <Eye className="h-4 w-4" /> Visual Lab
+              </Button>
             </Link>
             <Link href="/practice">
               <Button variant="ghost">Practice Arena</Button>
@@ -133,115 +122,85 @@ export default function DashboardPage() {
           </div>
         </div>
 
-        <div className="flex items-center gap-5 shrink-0">
-          <ProgressRing value={data.overallPercent} size={96} stroke={8} sublabel="Overall" />
-          <div className="space-y-1 text-xs">
-            <div className="font-semibold text-[var(--text)]">Daily Goal</div>
-            <div className="text-[var(--text-secondary)]">
-              Target: {dailyTargetProblems} problems/day
-            </div>
-            <div className="text-[var(--text-secondary)]">
-              Independent: <strong className="text-[var(--success)]">{data.independentSolved}</strong>
-            </div>
-            <div className="text-[var(--text-secondary)]">
-              Projects: {data.projectsCompleted}/{data.projectsTotal}
-            </div>
+        <div className="flex items-center gap-4 shrink-0">
+          <ProgressRing value={data.overallPercent} size={90} stroke={7} sublabel="Complete" />
+          <div className="space-y-1 text-xs text-[var(--text-secondary)]">
+            <div><strong className="text-[var(--text)]">{data.user.xp}</strong> XP earned</div>
+            <div><strong className="text-[var(--text)]">{data.user.streakDays}d</strong> study streak</div>
+            <div>Accuracy: <strong className="text-[var(--text)]">{data.totalAttempts ? `${data.accuracyPercent}%` : "—"}</strong></div>
           </div>
         </div>
-      </div>
+      </Card>
 
-      {/* Real KPI Cards */}
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {[
-          {
-            label: "Lessons Completed",
-            value: `${data.lessonsCompleted}/${data.lessonsTotal}`,
-            icon: BookOpen,
-            accent: "text-[var(--primary)] bg-[var(--soft-bg)]",
-          },
-          {
-            label: "Problems Solved",
-            value: `${data.problemsSolved}/${data.problemsTotal}`,
-            icon: Code2,
-            accent: "text-[var(--success)] bg-[var(--success-soft)]",
-          },
-          {
-            label: "Coding Accuracy",
-            value: data.totalAttempts ? `${data.accuracyPercent}%` : "—",
-            sub: data.totalAttempts ? `${data.totalAttempts} submissions` : "No submissions yet",
-            icon: Target,
-            accent: "text-[var(--primary)] bg-[var(--soft-bg)]",
-          },
-          {
-            label: "XP & Streak",
-            value: `${data.user.xp} XP`,
-            sub: `${data.user.streakDays} day streak · ${formatDuration(data.totalTimeSeconds)}`,
-            icon: Flame,
-            accent: "text-[var(--warning)] bg-[var(--warning-soft)]",
-          },
-        ].map((stat) => {
-          const Icon = stat.icon;
-          return (
-            <Card key={stat.label} className="flex items-center gap-4">
-              <div className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl ${stat.accent}`}>
-                <Icon className="h-5 w-5" />
-              </div>
-              <div className="min-w-0">
-                <div className="text-xs text-[var(--text-secondary)]">{stat.label}</div>
-                <div className="text-xl font-bold text-[var(--text)]">{stat.value}</div>
-                {stat.sub && <div className="truncate text-[11px] text-[var(--text-secondary)]">{stat.sub}</div>}
-              </div>
-            </Card>
-          );
-        })}
-      </div>
-
-      {/* 5-Day Completion Tracker */}
-      <Card>
-        <div className="mb-4 flex items-center justify-between">
-          <div>
-            <h2 className="text-base font-semibold">5-Day Completion Tracker</h2>
-            <p className="text-xs text-[var(--text-secondary)]">Real completion calculated from lessons and accepted submissions.</p>
+      {/* 3 Simple Summary Cards */}
+      <div className="grid gap-4 sm:grid-cols-3">
+        <Card className="flex items-center gap-4">
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[var(--soft-bg)] text-[var(--primary)]">
+            <BookOpen className="h-5 w-5" />
           </div>
+          <div>
+            <div className="text-xs text-[var(--text-secondary)]">Lessons Completed</div>
+            <div className="text-xl font-bold">{data.lessonsCompleted} / {data.lessonsTotal}</div>
+          </div>
+        </Card>
+
+        <Card className="flex items-center gap-4">
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[var(--success-soft)] text-[var(--success)]">
+            <Code2 className="h-5 w-5" />
+          </div>
+          <div>
+            <div className="text-xs text-[var(--text-secondary)]">Problems Solved</div>
+            <div className="text-xl font-bold">{data.problemsSolved} / {data.problemsTotal}</div>
+          </div>
+        </Card>
+
+        <Card className="flex items-center gap-4">
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[var(--warning-soft)] text-[var(--warning)]">
+            <Flame className="h-5 w-5" />
+          </div>
+          <div>
+            <div className="text-xs text-[var(--text-secondary)]">Time &amp; Streak</div>
+            <div className="text-xl font-bold">{data.user.streakDays}d · {formatDuration(data.totalTimeSeconds)}</div>
+          </div>
+        </Card>
+      </div>
+
+      {/* 5-Day Course Progress Strip */}
+      <Card>
+        <div className="mb-3 flex items-center justify-between">
+          <h2 className="text-sm font-semibold">5-Day Course Progress</h2>
           <Link href="/roadmap" className="text-xs font-semibold text-[var(--primary)] hover:underline">
-            Full roadmap →
+            View roadmap →
           </Link>
         </div>
-        <div className="grid gap-3 md:grid-cols-5">
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
           {data.dayStats.map((d) => (
             <Link
               key={d.day}
               href={`/roadmap?day=${d.day}`}
-              className="rounded-2xl border border-[var(--border)] bg-[var(--bg)] p-3.5 hover:border-[var(--primary)] transition-colors"
+              className="rounded-xl border border-[var(--border)] bg-[var(--bg)] p-3.5 hover:border-[var(--primary)] transition-colors"
             >
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-[var(--primary)]">Day {d.day}</span>
-                <span className="text-xs font-semibold text-[var(--text)]">{d.percent}%</span>
+              <div className="flex items-center justify-between text-xs">
+                <span className="font-bold text-[var(--primary)]">Day {d.day}</span>
+                <span className="font-semibold">{d.percent}%</span>
               </div>
-              <div className="mt-1 truncate text-xs font-medium text-[var(--text)]">{d.title}</div>
-              <ProgressBar value={d.percent} className="mt-2.5 h-1.5" />
-              <div className="mt-2 flex justify-between text-[10px] text-[var(--text-secondary)]">
-                <span>{d.lessonsCompleted}/{d.lessonsTotal} lessons</span>
-                <span>{d.problemsSolved}/{d.problemsTotal} probs</span>
-              </div>
+              <div className="mt-1 truncate text-xs font-medium">{d.title}</div>
+              <ProgressBar value={d.percent} className="mt-2 h-1.5" />
             </Link>
           ))}
         </div>
       </Card>
 
-      {/* Activity Graph + 14-day Heatmap */}
-      <div className="grid gap-6 lg:grid-cols-3">
-        <Card className="lg:col-span-2">
+      {/* Activity + Tabbed Quick Insights */}
+      <div className="grid gap-6 lg:grid-cols-5">
+        <Card className="lg:col-span-3">
           <div className="mb-4 flex items-center justify-between">
-            <div>
-              <h2 className="text-base font-semibold">Recent Learning Activity (XP)</h2>
-              <p className="text-xs text-[var(--text-secondary)]">Past 14 days recorded directly from completed actions.</p>
-            </div>
-            <Badge variant="outline">
-              <Clock className="h-3 w-3" /> {formatDuration(data.totalTimeSeconds)} total
-            </Badge>
+            <h2 className="text-sm font-semibold">14-Day Learning Activity</h2>
+            <span className="flex items-center gap-1 text-xs text-[var(--text-secondary)]">
+              <Clock className="h-3.5 w-3.5" /> XP earned per day
+            </span>
           </div>
-          <div className="h-56 w-full">
+          <div className="h-52 w-full">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={data.heatmap}>
                 <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />
@@ -255,156 +214,103 @@ export default function DashboardPage() {
                     fontSize: "12px",
                   }}
                 />
-                <Bar dataKey="xp" name="XP Earned" fill="#2563EB" radius={[6, 6, 0, 0]} />
+                <Bar dataKey="xp" name="XP" fill="#2563EB" radius={[6, 6, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>
-
-          <div className="mt-4">
-            <div className="mb-2 text-[11px] font-medium text-[var(--text-secondary)]">14-Day Activity Heatmap</div>
-            <div className="grid grid-cols-14 gap-1.5">
-              {data.heatmap.map((h) => {
-                const intensity =
-                  h.xp === 0
-                    ? "bg-[var(--card-hover)]"
-                    : h.xp < 50
-                    ? "bg-blue-200 dark:bg-blue-900"
-                    : h.xp < 120
-                    ? "bg-blue-400 dark:bg-blue-600"
-                    : "bg-blue-600 dark:bg-blue-400";
-                return (
-                  <div
-                    key={h.date}
-                    title={`${h.label}: ${h.xp} XP, ${h.solved} solved, ${h.lessons} lessons`}
-                    className={`h-6 rounded-md ${intensity}`}
-                  />
-                );
-              })}
-            </div>
-          </div>
         </Card>
 
-        {/* Weak Topics & Study Groups */}
-        <div className="space-y-4">
-          <Card>
-            <div className="mb-3 flex items-center justify-between">
-              <h2 className="text-sm font-semibold">Topics to Revise</h2>
-              <Link href="/notes" className="text-xs font-medium text-[var(--primary)] hover:underline">
-                Revise →
-              </Link>
-            </div>
-            {data.weakTopics.length === 0 ? (
-              <p className="text-xs text-[var(--text-secondary)]">
-                {data.totalAttempts === 0
-                  ? "Solve a few problems to unlock personalised weak-topic analysis."
-                  : "Great job! No weak topics below 70% accuracy right now."}
-              </p>
-            ) : (
-              <div className="space-y-2.5">
-                {data.weakTopics.map((t) => (
-                  <div key={t.topic}>
-                    <div className="flex justify-between text-xs">
-                      <span className="font-medium text-[var(--text)]">{t.topic}</span>
-                      <span className="text-[var(--error)] font-semibold">{t.accuracy}%</span>
-                    </div>
-                    <ProgressBar value={t.accuracy} className="mt-1 h-1.5" barClassName="bg-[var(--error)]" />
-                  </div>
-                ))}
-              </div>
-            )}
-          </Card>
+        <Card className="lg:col-span-2 flex flex-col">
+          <div className="mb-3 flex gap-1 rounded-xl bg-[var(--bg)] p-1 border border-[var(--border)]">
+            {[
+              { id: "recent" as const, label: "Recent" },
+              { id: "revise" as const, label: "Revise" },
+              { id: "groups" as const, label: "Groups" },
+            ].map((t) => (
+              <button
+                key={t.id}
+                onClick={() => setSideTab(t.id)}
+                className={`flex-1 rounded-lg py-1.5 text-xs font-semibold cursor-pointer ${
+                  sideTab === t.id
+                    ? "bg-[var(--card)] text-[var(--primary)] shadow-xs"
+                    : "text-[var(--text-secondary)]"
+                }`}
+              >
+                {t.label}
+              </button>
+            ))}
+          </div>
 
-          <Card>
-            <div className="mb-3 flex items-center justify-between">
-              <h2 className="text-sm font-semibold flex items-center gap-1.5">
-                <Users className="h-4 w-4 text-[var(--primary)]" /> Study Groups
-              </h2>
-              <Link href="/groups" className="text-xs font-medium text-[var(--primary)] hover:underline">
-                Manage →
-              </Link>
-            </div>
-            {data.groups.length === 0 ? (
-              <div className="text-xs text-[var(--text-secondary)]">
-                Not in a group yet. Create one to invite friends and compare progress.
-              </div>
-            ) : (
-              <div className="space-y-2">
-                {data.groups.map((g) => (
+          {sideTab === "recent" && (
+            <div className="flex-1 space-y-2">
+              {data.recentSubmissions.length === 0 ? (
+                <EmptyState
+                  icon={<Code2 className="h-4 w-4" />}
+                  title="No submissions yet"
+                  description="Try solving your first problem in the Practice Arena."
+                  action={<Link href="/practice/d1-p01-swap-two-numbers"><Button size="xs">Start Problem 1</Button></Link>}
+                />
+              ) : (
+                data.recentSubmissions.slice(0, 5).map((s, i) => (
                   <Link
-                    key={g.id}
-                    href="/groups"
+                    key={i}
+                    href={`/practice/${s.problem_slug}`}
                     className="flex items-center justify-between rounded-xl border border-[var(--border)] bg-[var(--bg)] px-3 py-2 text-xs hover:border-[var(--primary)]"
                   >
-                    <span className="font-medium text-[var(--text)]">{g.name}</span>
+                    <span className="truncate font-medium">{s.problem_slug}</span>
+                    <div className="flex items-center gap-2 shrink-0">
+                      {s.status === "accepted" ? (
+                        <CheckCircle2 className="h-3.5 w-3.5 text-[var(--success)]" />
+                      ) : (
+                        <Badge variant="error">Retry</Badge>
+                      )}
+                      <span className="text-[10px] text-[var(--text-secondary)]">{getRelativeTime(s.created_at)}</span>
+                    </div>
+                  </Link>
+                ))
+              )}
+            </div>
+          )}
+
+          {sideTab === "revise" && (
+            <div className="space-y-2.5 text-xs">
+              {data.weakTopics.length === 0 ? (
+                <p className="text-[var(--text-secondary)]">
+                  Solve a few problems to unlock personalised weak-topic reminders, or open <Link href="/notes" className="text-[var(--primary)] font-semibold hover:underline">Revision Notes</Link>.
+                </p>
+              ) : (
+                data.weakTopics.map((wt) => (
+                  <div key={wt.topic} className="rounded-xl border border-[var(--border)] bg-[var(--bg)] p-2.5">
+                    <div className="flex justify-between font-medium">
+                      <span>{wt.topic}</span>
+                      <span className="text-[var(--error)]">{wt.accuracy}%</span>
+                    </div>
+                    <ProgressBar value={wt.accuracy} className="mt-1.5 h-1.5" barClassName="bg-[var(--error)]" />
+                  </div>
+                ))
+              )}
+            </div>
+          )}
+
+          {sideTab === "groups" && (
+            <div className="space-y-2 text-xs">
+              {data.groups.length === 0 ? (
+                <div className="space-y-2">
+                  <p className="text-[var(--text-secondary)]">Study together with friends in private groups.</p>
+                  <Link href="/groups"><Button size="xs" variant="secondary"><Users className="h-3.5 w-3.5" /> Create or Join Group</Button></Link>
+                </div>
+              ) : (
+                data.groups.map((g) => (
+                  <Link key={g.id} href="/groups" className="flex items-center justify-between rounded-xl border border-[var(--border)] bg-[var(--bg)] px-3 py-2 hover:border-[var(--primary)]">
+                    <span className="font-medium">{g.name}</span>
                     <span className="text-[var(--text-secondary)]">{g.member_count} members</span>
                   </Link>
-                ))}
-              </div>
-            )}
-          </Card>
-        </div>
+                ))
+              )}
+            </div>
+          )}
+        </Card>
       </div>
-
-      {/* Recent Submissions */}
-      <Card>
-        <div className="mb-4 flex items-center justify-between">
-          <h2 className="text-base font-semibold">Recent Submissions</h2>
-          <Link href="/practice" className="text-xs font-semibold text-[var(--primary)] hover:underline">
-            Solve more →
-          </Link>
-        </div>
-        {data.recentSubmissions.length === 0 ? (
-          <EmptyState
-            icon={<Sparkles className="h-5 w-5" />}
-            title="No submissions yet"
-            description="Jump into the Practice Arena and solve your first Python problem to start tracking accuracy and XP."
-            action={
-              <Link href="/practice/d1-p01-swap-two-numbers">
-                <Button size="sm">Solve First Problem</Button>
-              </Link>
-            }
-          />
-        ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
-              <thead>
-                <tr className="border-b border-[var(--border)] text-[var(--text-secondary)]">
-                  <th className="py-2 pr-4 font-medium">Problem</th>
-                  <th className="py-2 pr-4 font-medium">Topic</th>
-                  <th className="py-2 pr-4 font-medium">Status</th>
-                  <th className="py-2 font-medium text-right">When</th>
-                </tr>
-              </thead>
-              <tbody>
-                {data.recentSubmissions.map((s, i) => (
-                  <tr key={i} className="border-b border-[var(--border)]/60 last:border-0">
-                    <td className="py-2.5 pr-4">
-                      <Link href={`/practice/${s.problem_slug}`} className="font-medium text-[var(--primary)] hover:underline">
-                        {s.problem_slug}
-                      </Link>
-                    </td>
-                    <td className="py-2.5 pr-4 text-[var(--text-secondary)]">{s.topic}</td>
-                    <td className="py-2.5 pr-4">
-                      {s.status === "accepted" ? (
-                        <Badge variant="success">
-                          <CheckCircle2 className="h-3 w-3" /> Accepted
-                        </Badge>
-                      ) : (
-                        <Badge variant="error">
-                          <AlertCircle className="h-3 w-3" /> {s.status.replace("_", " ")}
-                        </Badge>
-                      )}
-                    </td>
-                    <td className="py-2.5 text-right text-[var(--text-secondary)]">
-                      {getRelativeTime(s.created_at)}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </Card>
     </div>
   );
 }

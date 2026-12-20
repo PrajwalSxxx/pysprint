@@ -13,17 +13,17 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
   ({ className, variant = "primary", size = "md", loading, disabled, children, ...props }, ref) => {
     const variants = {
       primary:
-        "bg-[var(--primary)] text-white border-2 border-[var(--border-strong)] shadow-[2.5px_2.5px_0px_var(--border-strong)] hover:-translate-x-[1px] hover:-translate-y-[1px] hover:shadow-[3.5px_3.5px_0px_var(--border-strong)] active:translate-x-[1px] active:translate-y-[1px] active:shadow-none dark:text-[#081326] font-semibold",
+        "bg-[var(--primary)] text-white hover:bg-[var(--primary-hover)] shadow-sm active:scale-[0.98] dark:text-[#081224] font-semibold",
       secondary:
-        "bg-[var(--soft-bg)] text-[var(--primary)] hover:bg-[var(--soft)] border-2 border-[var(--border-strong)] shadow-[2px_2px_0px_var(--border-strong)]",
+        "bg-[var(--soft-bg)] text-[var(--primary)] hover:bg-[var(--soft)] border border-[var(--soft)]",
       outline:
-        "bg-[var(--card)] text-[var(--text)] border-2 border-[var(--border)] hover:border-[var(--border-strong)] hover:shadow-[2px_2px_0px_var(--border-strong)]",
+        "bg-[var(--card)] text-[var(--text)] border border-[var(--border)] hover:border-[var(--primary)] hover:bg-[var(--card-hover)]",
       ghost:
         "bg-transparent text-[var(--text-secondary)] hover:text-[var(--text)] hover:bg-[var(--card-hover)]",
       danger:
-        "bg-[var(--error)] text-white border-2 border-[var(--border-strong)] hover:opacity-95",
+        "bg-[var(--error)] text-white hover:opacity-95",
       success:
-        "bg-[var(--success)] text-white border-2 border-[var(--border-strong)] hover:opacity-95",
+        "bg-[var(--success)] text-white hover:opacity-95",
     };
 
     const sizes = {
