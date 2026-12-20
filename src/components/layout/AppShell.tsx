@@ -31,16 +31,17 @@ import {
   X,
   Bug,
   LogOut,
-  Terminal,
   ChevronDown,
 } from "lucide-react";
+import { PythonMark } from "@/components/workspace/PythonMark";
 import { useAuth } from "@/components/providers/AuthProvider";
 import { useTheme } from "@/components/providers/ThemeProvider";
 import { cn } from "@/lib/utils";
 import { ProgressBar } from "@/components/ui/primitives";
 
 const PRIMARY_NAV = [
-  { label: "Home", href: "/dashboard", icon: LayoutDashboard },
+  { label: "Learn Python", href: "/", icon: BookOpen },
+  { label: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
   { label: "5-Day Roadmap", href: "/roadmap", icon: Map },
   { label: "Visual Lab", href: "/visual-lab", icon: Eye },
   { label: "Practice Arena", href: "/practice", icon: Swords },
@@ -169,12 +170,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       {/* Brand header */}
       <div className="flex h-14 items-center justify-between border-b border-[var(--border)] px-3.5">
         <Link href="/dashboard" className="flex items-center gap-2.5 overflow-hidden">
-          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[var(--primary)] text-white dark:text-[#081224]">
-            <Terminal className="h-4 w-4" />
-          </div>
+          <PythonMark />
           {!collapsed && (
             <div className="truncate">
-              <div className="text-sm font-bold leading-none text-[var(--text)]">PySprint</div>
+              <div className="font-mono text-lg font-bold leading-none tracking-tight text-[var(--text)]">PySprint</div>
               <div className="mt-0.5 text-[10px] text-[var(--text-secondary)]">Master Python in 5 Days</div>
             </div>
           )}

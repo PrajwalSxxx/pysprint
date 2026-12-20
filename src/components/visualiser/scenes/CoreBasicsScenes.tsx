@@ -30,6 +30,8 @@ export interface InteractiveSceneProps {
   step: VisualStep;
   reducedMotion?: boolean;
   onSelectNode?: (info: SelectedNodeInfo | null) => void;
+  onRecursionChange?: (n: number) => void;
+  onFunctionChange?: (a: number, b: number, returns: boolean) => void;
   onUpdateVariablesSteps?: (x: number, y: number) => void;
   onUpdateConditionsMarks?: (marks: number) => void;
   onUpdateForRange?: (start: number, stop: number, step: number) => void;
@@ -72,7 +74,7 @@ export function VariablesTypesOperatorsScene({
     <div className="flex h-full w-full flex-col gap-2">
       {kind === "variables" && onUpdateVariablesSteps && (
         <div className="flex flex-wrap items-center gap-3 rounded-xl border border-[var(--border)] bg-[var(--panel)]/90 px-3 py-1.5 text-xs">
-          <span className="font-mono font-semibold text-[var(--text-secondary)]">Live Inputs:</span>
+          <span className="font-mono font-semibold text-[var(--text-secondary)]">Inputs</span>
           <label className="flex items-center gap-1.5 font-mono">
             <span>x =</span>
             <input
@@ -103,7 +105,7 @@ export function VariablesTypesOperatorsScene({
               className="w-16 rounded-md border border-[var(--border)] bg-[var(--surface)] px-2 py-0.5 font-mono text-xs text-[var(--text-primary)]"
             />
           </label>
-          <span className="text-[11px] text-[var(--text-secondary)]">Edit x or y to watch references recalculate</span>
+
         </div>
       )}
 
@@ -619,6 +621,8 @@ export function ForLoopScene({
   const activeIdx = typeof st.activeIdx === "number" ? st.activeIdx : -1;
   const total = st.total ?? 0;
   const prevTotal = st.prevTotal ?? 0;
+  const firstVisible = Math.max(0, activeIdx - 5);
+  const visibleIndex = activeIdx - firstVisible;
 
   return (
     <div className="flex h-full w-full flex-col gap-2">
@@ -680,18 +684,6 @@ export function ForLoopScene({
             >
               Countdown (-1)
             </button>
-            <button
-              type="button"
-              onClick={() => {
-                setStartIn(1);
-                setStopIn(6);
-                setStepIn(1);
-                onUpdateForRange(1, 6, 1);
-              }}
-              className="rounded-md border border-[var(--border)] bg-[var(--surface)] px-2 py-0.5 text-[11px] font-medium hover:border-[var(--primary)]"
-            >
-              Reset
-            </button>
           </div>
         </div>
       )}
@@ -699,7 +691,7 @@ export function ForLoopScene({
       <svg viewBox="0 0 880 350" className="w-full flex-1 select-none" role="img" aria-label="For loop isometric track">
         {st.error ? (
           <g>
-            <ExceptionWarning x={280} y={90} label="ValueError" value="step=0 invalid" active />
+            <ExceptionWarning x={280} y={90} label="ValueError" value={st.error} active />
           </g>
         ) : (
           <>
@@ -729,8 +721,9 @@ export function ForLoopScene({
               </text>
             )}
 
-            {values.slice(0, 6).map((val, idx) => {
-              const bx = 18 + idx * 142;
+            {values.slice(firstVisible, firstVisible + 6).map((val, slot) => {
+              const idx = slot + firstVisible;
+              const bx = 18 + slot * 142;
               const isCurr = idx === activeIdx;
               const isDone = idx < activeIdx;
               return (
@@ -796,10 +789,10 @@ export function ForLoopScene({
               dimmed={!step.output}
             />
 
-            {activeIdx >= 0 && activeIdx < 6 && (
+            {visibleIndex >= 0 && visibleIndex < 6 && (
               <AnimatedConnector
                 id="range-to-i"
-                d={`M ${84 + activeIdx * 142} 118 C ${84 + activeIdx * 142} 165, 130 165, 130 200`}
+                d={`M ${84 + visibleIndex * 142} 118 C ${84 + visibleIndex * 142} 165, 130 165, 130 200`}
                 active={st.phase === "iterate"}
                 tokenValue={st.phase === "iterate" ? String(values[activeIdx]) : undefined}
               />
@@ -829,14 +822,14 @@ export function ForLoopScene({
 
       {/* Live synchronized Dry-Run Table */}
       {!st.error && values.length > 0 && (
-        <div className="max-h-24 overflow-y-auto rounded-xl border border-[var(--border)] bg-[var(--panel)]/90 px-3 py-1.5">
+        <details className="loop-table"><summary>Iteration table</summary><div className="max-h-32 overflow-y-auto px-3 py-1.5">
           <div className="grid grid-cols-4 border-b border-[var(--border)] pb-1 font-mono text-[10px] font-bold uppercase text-[var(--text-secondary)]">
             <span>Pass</span>
             <span>i</span>
             <span>Prev Total</span>
             <span>New Total</span>
           </div>
-          {values.slice(0, 6).map((v, idx) => {
+          {values.map((v, idx) => {
             const runningPrev = values.slice(0, idx).reduce((a, b) => a + b, 0);
             const runningNext = runningPrev + v;
             const isCurr = idx === activeIdx && st.phase === "iterate";
@@ -854,7 +847,7 @@ export function ForLoopScene({
               </div>
             );
           })}
-        </div>
+        </div></details>
       )}
     </div>
   );

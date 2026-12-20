@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { TopNavBar } from "./TopNavBar";
 import { CourseSidebar } from "./CourseSidebar";
@@ -8,129 +8,113 @@ import { VisualCanvas } from "./VisualCanvas";
 import { LessonTimeline } from "./LessonTimeline";
 import { ExplanationPanel } from "./ExplanationPanel";
 import {
-  getVisualLessonConfig,
-  buildVariablesSteps,
-  buildConditionsSteps,
-  buildForLoopSteps,
-  type VisualStep,
+  getVisualLessonConfig, getTopicAlias, buildVariablesSteps, buildConditionsSteps,
+  buildForLoopSteps, buildIntroSteps, buildRecursionSteps, buildFunctionsSteps, guidedCode, type VisualStep,
 } from "@/lib/visual-lessons";
+import { ALL_LESSONS } from "@/lib/curriculum";
 import { useAuth } from "@/components/providers/AuthProvider";
+import { useToast } from "@/components/providers/ToastProvider";
+import { useTheme } from "@/components/providers/ThemeProvider";
 
 interface LearningWorkspaceProps {
   slugOrTopic: string;
   initialStepOneBased?: number;
-  urlMode?: "learn" | "lessons";
+  urlMode?: "learn" | "lessons" | "home";
   presenterGroupId?: string | null;
 }
 
-export function LearningWorkspace({
-  slugOrTopic,
-  initialStepOneBased = 1,
-  urlMode = "learn",
-  presenterGroupId = null,
+export function LearningWorkspace(props: LearningWorkspaceProps) {
+  return <Lesson key={props.slugOrTopic} {...props} />;
+}
+
+function Lesson({
+  slugOrTopic, initialStepOneBased = 1, urlMode = "learn", presenterGroupId = null,
 }: LearningWorkspaceProps) {
   const router = useRouter();
-  const { user } = useAuth();
+  const { user, loading, startGuest } = useAuth();
+  const { reducedMotion } = useTheme();
+  const { toast } = useToast();
   const config = getVisualLessonConfig(slugOrTopic);
-
   const [dynamicSteps, setDynamicSteps] = useState<VisualStep[] | null>(null);
   const steps = dynamicSteps || config?.steps || [];
   const totalSteps = steps.length;
-
   const clampStep = useCallback(
-    (idx: number) => Math.max(0, Math.min(Math.max(0, totalSteps - 1), idx)),
-    [totalSteps]
+    (idx: number) => Math.max(0, Math.min(totalSteps - 1, Math.floor(idx))), [totalSteps]
   );
 
-  const [activeStepIdx, setActiveStepIdx] = useState(() =>
-    clampStep(initialStepOneBased - 1)
-  );
+  const [activeStepIdx, setActiveStepIdx] = useState(() => clampStep(initialStepOneBased - 1));
   const [isPlaying, setIsPlaying] = useState(false);
   const [speed, setSpeed] = useState(1);
   const [language, setLanguage] = useState<"en" | "kn-en">("en");
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
-
   const [completedSlugs, setCompletedSlugs] = useState<string[]>([]);
   const [bookmarkedSlugs, setBookmarkedSlugs] = useState<string[]>([]);
-
-  // Collaborative Follow Presenter state
+  const [saving, setSaving] = useState(false);
   const [followPresenter, setFollowPresenter] = useState(Boolean(presenterGroupId));
   const [isPresenterHost, setIsPresenterHost] = useState(false);
+  const groupQuery = presenterGroupId ? "?group=" + encodeURIComponent(presenterGroupId) : "";
 
-  // Reset dynamic scenario steps whenever config changes
   useEffect(() => {
-    setDynamicSteps(null);
-    setIsPlaying(false);
-    setActiveStepIdx(
-      Math.max(0, Math.min((config?.steps.length || 1) - 1, initialStepOneBased - 1))
-    );
-  }, [config?.slug, config?.steps.length, initialStepOneBased]);
+    if (localStorage.getItem("pysprint_language") === "kn-en") setLanguage("kn-en");
+  }, []);
 
-  // Fetch user's completed lessons + bookmarks cleanly
   useEffect(() => {
-    let active = true;
-    (async () => {
-      try {
-        const [dashRes, bmRes] = await Promise.all([
-          fetch("/api/dashboard", { cache: "no-store" }),
-          fetch("/api/bookmarks", { cache: "no-store" }),
-        ]);
-        if (dashRes.ok && active) {
-          const d = await dashRes.json();
-          if (Array.isArray(d.completedLessonSlugs)) setCompletedSlugs(d.completedLessonSlugs);
-        }
-        if (bmRes.ok && active) {
-          const b = await bmRes.json();
-          if (Array.isArray(b.bookmarks)) {
-            setBookmarkedSlugs(
-              b.bookmarks
-                .filter((x: { item_type?: string }) => x.item_type === "lesson")
-                .map((x: { item_slug: string }) => x.item_slug)
-            );
-          }
-        }
-      } catch {
-        // offline or guest uninitialized
+    if (!user || saving) return;
+    const controller = new AbortController();
+    async function loadProgress() {
+      const options = { signal: controller.signal, cache: "no-store" as const };
+      const [dashboard, bookmarks] = await Promise.all([
+        fetch("/api/dashboard", options), fetch("/api/bookmarks", options),
+      ]);
+      const [summary, saved] = await Promise.all([dashboard.json(), bookmarks.json()]);
+      if (controller.signal.aborted) return;
+      if (dashboard.ok) setCompletedSlugs(summary.completedLessonSlugs ?? []);
+      if (bookmarks.ok) {
+        const rows: { item_type: string; item_slug: string }[] = saved.bookmarks ?? [];
+        setBookmarkedSlugs(rows.filter(row => row.item_type === "lesson").map(row => row.item_slug));
       }
-    })();
-    return () => {
-      active = false;
-    };
-  }, [user?.id]);
-
-  // URL synchronization on step change so refresh preserves exact step
-  useEffect(() => {
-    if (!config || typeof window === "undefined") return;
-    const stepOne = activeStepIdx + 1;
-    if (urlMode === "learn") {
-      const target = `/learn/${config.topicAlias}/${stepOne}${presenterGroupId ? `?group=${encodeURIComponent(presenterGroupId)}` : ""}`;
-      if (window.location.pathname + window.location.search !== target) {
-        window.history.replaceState(null, "", target);
-      }
-    } else {
-      const url = new URL(window.location.href);
-      url.searchParams.set("step", String(stepOne));
-      window.history.replaceState(null, "", url.toString());
     }
-  }, [activeStepIdx, config, urlMode, presenterGroupId]);
+    loadProgress().catch(() => {
+      if (!controller.signal.aborted) toast("Couldn’t refresh progress.", { variant: "error" });
+    });
+    return () => controller.abort();
+  }, [user, saving, toast]);
 
-  // Playback timer with clean cancellation on rapid step jump or unmount
   useEffect(() => {
-    if (!isPlaying || totalSteps <= 1) return;
-    const delayMs = Math.max(450, Math.round(1450 / speed));
+    if (!config) return;
+    const url = new URL(window.location.href);
+    if (urlMode === "lessons") url.searchParams.set("step", String(activeStepIdx + 1));
+    else url.pathname = urlMode === "home" && !activeStepIdx ? "/" : `/learn/${config.topicAlias}/${activeStepIdx + 1}`;
+    if (url.href !== window.location.href) window.history.replaceState(null, "", url);
+  }, [activeStepIdx, config, urlMode]);
+
+  const choose = useCallback((index: number) => {
+    setIsPlaying(false);
+    setActiveStepIdx(clampStep(index));
+  }, [clampStep]);
+
+  const play = useCallback(() => {
+    if (!isPlaying && activeStepIdx === totalSteps - 1) setActiveStepIdx(0);
+    setIsPlaying(!isPlaying);
+  }, [activeStepIdx, isPlaying, totalSteps]);
+
+  const replay = useCallback(() => { setActiveStepIdx(0); setIsPlaying(true); }, []);
+
+  useEffect(() => {
+    if (!isPlaying) return;
+    if (activeStepIdx >= totalSteps - 1) {
+      setIsPlaying(false);
+      return;
+    }
     const timer = window.setTimeout(() => {
-      setActiveStepIdx((curr) => {
-        if (curr >= totalSteps - 1) {
-          setIsPlaying(false);
-          return curr;
-        }
-        return curr + 1;
-      });
-    }, delayMs);
+      const next = activeStepIdx + 1;
+      setActiveStepIdx(next);
+      if (steps[next]?.prediction && !isFullscreen) setIsPlaying(false);
+    }, 3500 / speed);
     return () => window.clearTimeout(timer);
-  }, [isPlaying, activeStepIdx, speed, totalSteps]);
+  }, [isPlaying, activeStepIdx, speed, totalSteps, steps, isFullscreen]);
 
   // Optional Collaborative Presenter Sync (Study Room)
   useEffect(() => {
@@ -173,116 +157,90 @@ export function LearningWorkspace({
     return () => window.clearInterval(poller);
   }, [presenterGroupId, isPresenterHost, followPresenter, config, activeStepIdx, isPlaying, router, clampStep]);
 
-  // Keyboard shortcuts (safely disabled while editing inputs/Monaco)
+
   useEffect(() => {
-    const isEditableTarget = (el: EventTarget | null): boolean => {
-      if (!el || !(el instanceof HTMLElement)) return false;
-      const tag = el.tagName.toLowerCase();
-      if (tag === "input" || tag === "textarea" || tag === "select") return true;
-      if (el.isContentEditable) return true;
-      if (el.closest(".monaco-editor")) return true;
-      return false;
-    };
-
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.ctrlKey || e.metaKey || e.altKey) return;
-      if (isEditableTarget(e.target)) return;
-
-      if (e.key === "ArrowRight") {
-        e.preventDefault();
-        setIsPlaying(false);
-        setActiveStepIdx((i) => Math.min(totalSteps - 1, i + 1));
-      } else if (e.key === "ArrowLeft") {
-        e.preventDefault();
-        setIsPlaying(false);
-        setActiveStepIdx((i) => Math.max(0, i - 1));
-      } else if (e.code === "Space") {
-        e.preventDefault();
-        setIsPlaying((p) => {
-          if (!p && activeStepIdx >= totalSteps - 1) setActiveStepIdx(0);
-          return !p;
-        });
-      } else if (e.key.toLowerCase() === "r") {
-        e.preventDefault();
-        setActiveStepIdx(0);
-        setIsPlaying(true);
-      } else if (e.key.toLowerCase() === "f") {
-        e.preventDefault();
-        setIsFullscreen((fs) => !fs);
-      } else if (e.key === "Escape" && isFullscreen) {
-        e.preventDefault();
-        setIsFullscreen(false);
+    function shortcuts(event: KeyboardEvent) {
+      if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey || document.querySelector("dialog[open]")) return;
+      const target = event.target;
+      if (target instanceof Element && target.closest("input,textarea,select,[contenteditable=true],.monaco-editor")) return;
+      switch (event.key.toLowerCase()) {
+        case "arrowright": choose(activeStepIdx + 1); break;
+        case "arrowleft": choose(activeStepIdx - 1); break;
+        case " ":
+          if (target instanceof Element && target.closest("button,a,summary,[role=button]")) return;
+          play();
+          break;
+        case "r": replay(); break;
+        case "f": setIsFullscreen(value => !value); break;
+        case "escape": setIsFullscreen(false); break;
+        default: return;
       }
-    };
+      event.preventDefault();
+    }
+    window.addEventListener("keydown", shortcuts);
+    return () => window.removeEventListener("keydown", shortcuts);
+  }, [choose, play, replay, activeStepIdx]);
 
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [totalSteps, activeStepIdx, isFullscreen]);
+  if (!config) return (
+    <main className="grid min-h-screen place-content-center text-center">
+      <h1 className="mb-4 text-xl font-bold">Lesson not found</h1>
+      <button onClick={() => router.push("/")}>Open the first Python lesson</button>
+    </main>
+  );
 
-  if (!config) {
-    return (
-      <div className="flex min-h-screen flex-col items-center justify-center bg-[var(--bg)] p-6 text-center">
-        <h1 className="text-xl font-bold text-[var(--text-primary)]">Lesson not found</h1>
-        <p className="mt-2 text-sm text-[var(--text-secondary)]">
-          We could not match &quot;{slugOrTopic}&quot; to a PySprint lesson.
-        </p>
-        <button
-          type="button"
-          onClick={() => router.push("/learn/variables/1")}
-          className="mt-4 rounded-xl bg-[#2563EB] px-4 py-2 text-xs font-semibold text-white"
-        >
-          Open First Visual Lesson
-        </button>
-      </div>
-    );
-  }
-
-  const currentStep = steps[Math.max(0, Math.min(steps.length - 1, activeStepIdx))] || steps[0];
+  const currentStep = steps[activeStepIdx] ?? steps[0];
   const isCompleted = completedSlugs.includes(config.slug);
   const isBookmarked = bookmarkedSlugs.includes(config.slug);
+  const next = ALL_LESSONS[ALL_LESSONS.indexOf(config.lesson) + 1];
+  const nextUrl = next ? `/learn/${getTopicAlias(next.slug)}/1${groupQuery}` : "/dashboard";
 
-  const toggleComplete = async () => {
-    try {
-      const res = await fetch(`/api/lessons/${config.slug}/complete`, { method: "POST" });
-      if (res.ok) {
-        setCompletedSlugs((prev) => (prev.includes(config.slug) ? prev : [...prev, config.slug]));
-      }
-    } catch {
-      setCompletedSlugs((prev) => (prev.includes(config.slug) ? prev : [...prev, config.slug]));
+  async function save(type: "bookmark" | "complete", advance = false) {
+    if (!config || saving || loading) return;
+    if (type === "complete" && isCompleted) {
+      if (advance) router.push(nextUrl);
+      return;
     }
-  };
-
-  const toggleBookmark = async () => {
+    setSaving(true);
     try {
-      const res = await fetch("/api/bookmarks", {
+      if (!user && !(await startGuest())) throw Error();
+      const bookmark = type === "bookmark";
+      const res = await fetch(bookmark ? "/api/bookmarks" : `/api/lessons/${config.slug}/complete`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          itemType: "lesson",
-          itemSlug: config.slug,
-          title: config.title,
-        }),
+        body: JSON.stringify(bookmark
+          ? { itemType: "lesson", itemSlug: config.slug, title: config.title }
+          : { completed: true }),
       });
-      if (res.ok) {
-        const data = await res.json();
-        setBookmarkedSlugs((prev) =>
-          data.bookmarked ? [...prev, config.slug] : prev.filter((s) => s !== config.slug)
-        );
+      if (!res.ok) throw Error();
+      const result = await res.json();
+      if (bookmark) {
+        setBookmarkedSlugs(prev => result.bookmarked ? [...prev, config.slug] : prev.filter(s => s !== config.slug));
+        toast(result.bookmarked ? "Lesson bookmarked" : "Bookmark removed");
+      } else {
+        setCompletedSlugs(prev => [...prev, config.slug]);
+        toast("Lesson completed", { variant: "success" });
+        if (advance) router.push(nextUrl);
       }
     } catch {
-      // ignore
+      toast("Couldn’t save your changes. Please try again.", { variant: "error" });
+    } finally {
+      setSaving(false);
     }
-  };
+  }
+
+  function updateScenario(nextSteps: VisualStep[], index: number) {
+    setIsPlaying(false);
+    setDynamicSteps(nextSteps);
+    setActiveStepIdx(Math.min(index, nextSteps.length - 1));
+  }
 
   return (
-    <div className="flex min-h-screen w-full flex-col bg-[var(--bg)] text-[var(--text-primary)] lg:h-screen lg:overflow-hidden">
-      <TopNavBar
-        language={language}
-        onToggleLanguage={() => setLanguage((l) => (l === "en" ? "kn-en" : "en"))}
-        showSidebarTrigger
-        onOpenMobileSidebar={() => setMobileSidebarOpen(true)}
-      />
-
+    <div className="workspace" data-collapsed={sidebarCollapsed} data-fullscreen={isFullscreen}>
+      <TopNavBar language={language} onToggleLanguage={() => {
+        const value = language === "en" ? "kn-en" : "en";
+        localStorage.setItem("pysprint_language", value);
+        setLanguage(value);
+      }} onOpenMobileSidebar={() => { setIsPlaying(false); setMobileSidebarOpen(true); }} />
       {presenterGroupId && (
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#3B82F6]/30 bg-[#DBEAFE]/70 px-4 py-1.5 text-xs dark:bg-[#1E3A8A]/35">
           <span className="font-mono font-semibold text-[#1D4ED8] dark:text-[#93C5FD]">
@@ -317,89 +275,33 @@ export function LearningWorkspace({
         </div>
       )}
 
-      {/* Three-Column Desktop Workspace (+ responsive Tablet/Mobile stacking) */}
-      <div className="flex min-h-0 flex-1 flex-col overflow-y-auto lg:flex-row lg:overflow-hidden">
-        <CourseSidebar
-          activeSlug={config.slug}
-          completedSlugs={completedSlugs}
-          bookmarkedSlugs={bookmarkedSlugs}
-          collapsed={sidebarCollapsed}
-          onToggleCollapse={() => setSidebarCollapsed((c) => !c)}
-          mobileOpen={mobileSidebarOpen}
-          onCloseMobile={() => setMobileSidebarOpen(false)}
-          useLearnUrls={urlMode === "learn"}
-        />
 
-        {/* Centre Panel + Bottom Timeline */}
-        <main className="flex min-w-0 flex-col lg:min-h-0 lg:flex-1 lg:overflow-hidden">
-          <VisualCanvas
-            config={config}
-            step={currentStep}
-            totalSteps={totalSteps}
-            isPlaying={isPlaying}
-            speed={speed}
-            isCompleted={isCompleted}
-            isBookmarked={isBookmarked}
-            reducedMotion={Boolean(user?.reducedMotion)}
-            isFullscreen={isFullscreen}
-            onTogglePlay={() => {
-              if (!isPlaying && activeStepIdx >= totalSteps - 1) setActiveStepIdx(0);
-              setIsPlaying((p) => !p);
-            }}
-            onReplay={() => {
-              setActiveStepIdx(0);
-              setIsPlaying(true);
-            }}
-            onChangeSpeed={setSpeed}
-            onResetAll={() => {
-              setIsPlaying(false);
-              setDynamicSteps(null);
-              setActiveStepIdx(0);
-            }}
-            onToggleFullscreen={() => setIsFullscreen((f) => !f)}
-            onToggleComplete={toggleComplete}
-            onToggleBookmark={toggleBookmark}
-            onUpdateVariablesSteps={(x, y) => {
-              setDynamicSteps(buildVariablesSteps(x, y));
-              setActiveStepIdx(1);
-            }}
-            onUpdateConditionsMarks={(m) => {
-              setDynamicSteps(buildConditionsSteps(m));
-              setActiveStepIdx(3);
-            }}
-            onUpdateForRange={(start, stop, stepNum) => {
-              const next = buildForLoopSteps(start, stop, stepNum);
-              setDynamicSteps(next);
-              setActiveStepIdx(Math.min(next.length - 1, 1));
-            }}
-          />
-
-          <LessonTimeline
-            steps={steps}
-            activeStep={activeStepIdx}
-            onSelectStep={(idx) => {
-              setIsPlaying(false);
-              setActiveStepIdx(clampStep(idx));
-            }}
-          />
+      <div className="workspace-layout">
+        <CourseSidebar activeSlug={config.slug} completedSlugs={completedSlugs} bookmarkedSlugs={bookmarkedSlugs}
+          collapsed={sidebarCollapsed} onToggleCollapse={() => setSidebarCollapsed(!sidebarCollapsed)}
+          mobileOpen={mobileSidebarOpen} onCloseMobile={() => setMobileSidebarOpen(false)} groupQuery={groupQuery} />
+        <main className="workbench">
+          <VisualCanvas config={config} step={currentStep} totalSteps={totalSteps}
+            exampleCode={guidedCode(config, steps)}
+            isPlaying={isPlaying} speed={speed} saving={loading || saving}
+            isCompleted={isCompleted} isBookmarked={isBookmarked}
+            reducedMotion={reducedMotion || user?.reducedMotion} isFullscreen={isFullscreen}
+            onTogglePlay={play} onReplay={replay} onChangeSpeed={setSpeed} onPause={() => setIsPlaying(false)}
+            onResetAll={() => { choose(0); setDynamicSteps(null); }}
+            onToggleFullscreen={() => setIsFullscreen(!isFullscreen)}
+            onToggleComplete={() => save("complete")} onToggleBookmark={() => save("bookmark")}
+            onRecursionChange={n => updateScenario(buildRecursionSteps(n), 0)}
+            onFunctionChange={(a, b, returns) => updateScenario(buildFunctionsSteps(a, b, returns), 1)}
+            onUpdateVariablesSteps={(x, y) => updateScenario(buildVariablesSteps(x, y), 2)}
+            onUpdateConditionsMarks={marks => updateScenario(buildConditionsSteps(marks), 3)}
+            onUpdateForRange={(start, stop, n) => updateScenario(buildForLoopSteps(start, stop, n), 1)} />
+          <LessonTimeline steps={steps} activeStep={activeStepIdx} onSelectStep={choose} />
         </main>
-
-        {/* Right Explanation Rail */}
-        <ExplanationPanel
-          config={config}
-          step={currentStep}
-          totalSteps={totalSteps}
-          language={language}
-          onPrev={() => {
-            setIsPlaying(false);
-            setActiveStepIdx((i) => Math.max(0, i - 1));
-          }}
-          onNext={() => {
-            setIsPlaying(false);
-            setActiveStepIdx((i) => Math.min(totalSteps - 1, i + 1));
-          }}
-          nextStepTitle={steps[activeStepIdx + 1]?.title}
-        />
+        <ExplanationPanel config={config} step={currentStep} totalSteps={totalSteps} language={language}
+          onPrev={() => choose(activeStepIdx - 1)} onSelectStep={choose} onPause={() => setIsPlaying(false)}
+          onNext={() => activeStepIdx === totalSteps - 1 ? save("complete", true) : choose(activeStepIdx + 1)}
+          completed={isCompleted} lastLesson={!next} saving={saving || loading}
+          onGreeting={message => updateScenario(buildIntroSteps(message), activeStepIdx)} />
       </div>
     </div>
   );

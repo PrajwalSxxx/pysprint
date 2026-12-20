@@ -14,7 +14,7 @@ import {
 } from "@/components/isometric/IsometricPrimitives";
 import type { InteractiveSceneProps } from "./CoreBasicsScenes";
 
-export function FunctionsScene({ step, onSelectNode }: InteractiveSceneProps) {
+export function FunctionsScene({ step, onSelectNode, onFunctionChange }: InteractiveSceneProps) {
   const [argA, setArgA] = useState(10);
   const [argB, setArgB] = useState(20);
   const [useReturn, setUseReturn] = useState(true);
@@ -31,14 +31,24 @@ export function FunctionsScene({ step, onSelectNode }: InteractiveSceneProps) {
         <input
           type="number"
           value={argA}
-          onChange={(e) => setArgA(Number(e.target.value) || 0)}
+          aria-label="First argument"
+          onChange={e => {
+            const value = Number(e.target.value) || 0;
+            setArgA(value);
+            onFunctionChange?.(value, argB, useReturn);
+          }}
           className="w-14 rounded border border-[var(--border)] bg-[var(--surface)] px-1.5 py-0.5 font-mono text-xs"
         />
         <span className="font-mono">,</span>
         <input
           type="number"
           value={argB}
-          onChange={(e) => setArgB(Number(e.target.value) || 0)}
+          aria-label="Second argument"
+          onChange={e => {
+            const value = Number(e.target.value) || 0;
+            setArgB(value);
+            onFunctionChange?.(argA, value, useReturn);
+          }}
           className="w-14 rounded border border-[var(--border)] bg-[var(--surface)] px-1.5 py-0.5 font-mono text-xs"
         />
         <span className="font-mono font-semibold text-[var(--text-secondary)]">)</span>
@@ -46,7 +56,7 @@ export function FunctionsScene({ step, onSelectNode }: InteractiveSceneProps) {
         <div className="ml-auto flex gap-1">
           <button
             type="button"
-            onClick={() => setUseReturn(true)}
+            onClick={() => { setUseReturn(true); onFunctionChange?.(argA, argB, true); }}
             className={`rounded px-2 py-0.5 font-mono text-[11px] font-medium ${
               useReturn ? "bg-[#16A34A] text-white" : "border border-[var(--border)] bg-[var(--surface)]"
             }`}
@@ -55,7 +65,7 @@ export function FunctionsScene({ step, onSelectNode }: InteractiveSceneProps) {
           </button>
           <button
             type="button"
-            onClick={() => setUseReturn(false)}
+            onClick={() => { setUseReturn(false); onFunctionChange?.(argA, argB, false); }}
             className={`rounded px-2 py-0.5 font-mono text-[11px] font-medium ${
               !useReturn ? "bg-[#F59E0B] text-[#0F172A]" : "border border-[var(--border)] bg-[var(--surface)]"
             }`}
@@ -136,7 +146,7 @@ export function FunctionsScene({ step, onSelectNode }: InteractiveSceneProps) {
   );
 }
 
-export function RecursionScene({ step, onSelectNode }: InteractiveSceneProps) {
+export function RecursionScene({ step, onSelectNode, onRecursionChange }: InteractiveSceneProps) {
   const [nChoice, setNChoice] = useState(4);
   const st = (step.sceneState || {}) as {
     n?: number;
@@ -148,7 +158,7 @@ export function RecursionScene({ step, onSelectNode }: InteractiveSceneProps) {
 
   // Use interactive nChoice if different from step default, or merge smoothly
   const effectiveN = st.n ?? nChoice;
-  const frames = st.stack && nChoice === 4 ? st.stack : Array.from({ length: Math.min(nChoice, Math.max(1, step.index + 1)) }, (_, i) => nChoice - i);
+  const frames = st.stack ?? Array.from({ length: Math.min(nChoice, Math.max(1, step.index + 1)) }, (_, i) => nChoice - i);
   const factTable: Record<number, number> = { 1: 1, 2: 2, 3: 6, 4: 24, 5: 120 };
 
   return (
@@ -162,10 +172,11 @@ export function RecursionScene({ step, onSelectNode }: InteractiveSceneProps) {
             <button
               key={num}
               type="button"
-              onClick={() => setNChoice(num)}
+              aria-pressed={effectiveN === num}
+              onClick={() => { setNChoice(num); onRecursionChange?.(num); }}
               className={`rounded px-2.5 py-0.5 font-mono text-xs font-bold ${
-                effectiveN === num && nChoice === num
-                  ? "bg-[#2563EB] text-white"
+                effectiveN === num
+                  ? "bg-[var(--primary)] text-[var(--card)]"
                   : "border border-[var(--border)] bg-[var(--surface)]"
               }`}
             >
@@ -233,7 +244,7 @@ export function RecursionScene({ step, onSelectNode }: InteractiveSceneProps) {
           value={
             st.returning
               ? `Returned: ${st.returning.val}`
-              : `Target: ${factTable[nChoice] || 24}`
+              : `Target: ${factTable[effectiveN] || 24}`
           }
           active={Boolean(st.returning || step.output)}
         />
@@ -367,7 +378,7 @@ export function InheritanceScene({ step }: InteractiveSceneProps) {
             type="button"
             onClick={() => setMode(m)}
             className={`rounded px-2 py-0.5 text-[11px] font-medium capitalize ${
-              mode === m ? "bg-[#2563EB] text-white" : "border border-[var(--border)] bg-[var(--surface)]"
+              mode === m ? "bg-[var(--primary)] text-[var(--card)]" : "border border-[var(--border)] bg-[var(--surface)]"
             }`}
           >
             {m}

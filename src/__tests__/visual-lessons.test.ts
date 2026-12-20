@@ -5,6 +5,8 @@ import {
   getVisualLessonConfig,
   resolveLessonByTopicOrSlug,
   buildVariablesSteps,
+  buildIntroSteps,
+  guidedCode,
   buildConditionsSteps,
   buildForLoopSteps,
   buildRecursionSteps,
@@ -91,5 +93,35 @@ describe("Visual Lesson Engine & Diagram State Transitions", () => {
       { name: "Rahul", marks: 84 },
     ]);
     expect(oopSteps[oopSteps.length - 1].output).toContain("Prajwal 91");
+  });
+});
+
+describe("Guided lesson workspace", () => {
+  it("round trips every sidebar alias to its own lesson", () => {
+    for (const lesson of getAllVisualLessonConfigs()) {
+      expect(resolveLessonByTopicOrSlug(lesson.topicAlias)?.slug).toBe(lesson.slug);
+    }
+  });
+
+  it("keeps the custom greeting, prediction and executable code in sync", () => {
+    const greeting = 'She said "Hello!"';
+    const steps = buildIntroSteps(greeting);
+    const question = steps[2].prediction!;
+    expect(question.options[question.correctIndex]).toBe(greeting);
+    expect(steps[2].output).toBe("");
+    expect(steps.at(-1)?.output).toBe(greeting);
+    expect(guidedCode(getVisualLessonConfig("intro")!, steps)).toBe(`print(${JSON.stringify(greeting)})`);
+  });
+
+  it("uses complete examples and the selected inputs for live tracing", () => {
+    const loops = getVisualLessonConfig("for-loops")!;
+    expect(guidedCode(loops, buildForLoopSteps(5, 0, -1))).toContain("for i in range(5, 0, -1):");
+    expect(guidedCode(loops)).toContain("print(total)");
+    expect(guidedCode(loops, buildForLoopSteps(1, 4, 0))).toContain("range(1, 4, 0)");
+    expect(guidedCode(getVisualLessonConfig("recursion")!, buildRecursionSteps(3))).toContain("print(factorial(3))");
+    const steps = buildFunctionsSteps(4, 7, false);
+    expect(steps.at(-1)?.output).toBe("11\nNone");
+    expect(guidedCode(getVisualLessonConfig("functions")!, steps)).toContain("print(a + b)");
+    expect(guidedCode(getVisualLessonConfig("conditions")!, buildConditionsSteps(92))).toContain("marks = 92");
   });
 });

@@ -1,14 +1,13 @@
 "use client";
 
 import React from "react";
-import type { VisualSceneKind, VisualStep } from "@/lib/visual-lessons";
 import {
   VariablesTypesOperatorsScene,
   ConditionsScene,
   ForLoopScene,
   WhileLoopScene,
   NestedLoopsScene,
-  type SelectedNodeInfo,
+  type InteractiveSceneProps,
 } from "./CoreBasicsScenes";
 import {
   StringsScene,
@@ -28,17 +27,7 @@ import {
   AlgorithmsScene,
 } from "./AdvancedAlgoScenes";
 
-interface ConceptSceneDispatcherProps {
-  kind: VisualSceneKind;
-  step: VisualStep;
-  reducedMotion?: boolean;
-  onSelectNode?: (info: SelectedNodeInfo | null) => void;
-  onUpdateVariablesSteps?: (x: number, y: number) => void;
-  onUpdateConditionsMarks?: (marks: number) => void;
-  onUpdateForRange?: (start: number, stop: number, step: number) => void;
-}
-
-export function ConceptSceneDispatcher(props: ConceptSceneDispatcherProps) {
+export function ConceptSceneDispatcher(props: InteractiveSceneProps) {
   const { kind } = props;
 
   switch (kind) {

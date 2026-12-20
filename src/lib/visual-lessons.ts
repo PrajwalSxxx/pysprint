@@ -181,7 +181,7 @@ SLUG_TO_ALIAS["d2-functions-return"] = "functions";
 SLUG_TO_ALIAS["d2-recursion"] = "recursion";
 SLUG_TO_ALIAS["d3-classes-objects"] = "classes-and-objects";
 SLUG_TO_ALIAS["d3-single-multilevel-inheritance"] = "inheritance";
-SLUG_TO_ALIAS["d4-try-except"] = "exceptions";
+SLUG_TO_ALIAS["d4-try-except"] = "try-except";
 SLUG_TO_ALIAS["d4-builtin-modules"] = "modules";
 SLUG_TO_ALIAS["d4-file-handling"] = "file-handling";
 SLUG_TO_ALIAS["d4-searching-algorithms"] = "searching";
@@ -231,6 +231,86 @@ function toKnEnglish(title: string, badge: string): string {
   );
 }
 
+export const DEFAULT_GREETING = "Hello, Python!";
+
+export function buildIntroSteps(greeting = DEFAULT_GREETING): VisualStep[] {
+  const code = `print(${JSON.stringify(greeting)})`;
+  const steps = [
+    {
+      shortLabel: "Source code",
+      conceptBadge: "CONCEPT",
+      title: "It starts with a file",
+      explanation: "A Python program is a set of instructions. We’ve saved our first instruction in a file called main.py.",
+      knExplanation: "Python program andre instructions list. Namma modala instruction main.py file alli ide.",
+      keyIdea: "The .py extension tells you the file contains Python code. You can open it in any text editor.",
+      node: "source",
+    },
+    {
+      shortLabel: "Interpreter",
+      conceptBadge: "CONCEPT",
+      title: "Meet the interpreter",
+      explanation: "When you run main.py, the Python interpreter reads your code, checks the syntax and prepares instructions it can execute.",
+      knExplanation: "main.py run maadidaga interpreter code odi syntax check maadutte. Aamele instructions execute maadutte.",
+      keyIdea: "In a simple script, Python runs one statement at a time, starting at the top.",
+      node: "interpreter",
+    },
+    {
+      shortLabel: "Run print()",
+      conceptBadge: "PREDICT",
+      title: "What will appear?",
+      explanation: "Python calls print() with the text inside the quotes. Predict what you’ll see in the terminal.",
+      knExplanation: "Quotes olagina text na print() ge kodtivi. Terminal alli enu barutte anta guess maadi.",
+      keyIdea: "Text enclosed in quotes is called a string.",
+      prediction: {
+        question: "Choose the output",
+        options: [JSON.stringify(greeting), greeting, greeting === "None" ? "0" : "None", greeting === "SyntaxError" ? "Error" : "SyntaxError"],
+        correctIndex: 1,
+        hint: "The quotes mark the start and end of the text.",
+        explanation: "print() displays the text without its surrounding quotes.",
+      },
+      node: "interpreter",
+    },
+    {
+      shortLabel: "Output",
+      conceptBadge: "OUTPUT",
+      title: "Read the result",
+      explanation: "The terminal now shows your message. Python has finished the only instruction in the file.",
+      knExplanation: "Terminal alli nimma message ide. File alli iro instruction complete aagide.",
+      keyIdea: "By default, print() ends with a new line, so the next message starts underneath.",
+      node: "output",
+    },
+    {
+      shortLabel: "Try it",
+      conceptBadge: "EXPERIMENT",
+      title: "Change the greeting",
+      explanation: "Edit the message below and watch the terminal update. Try a greeting in your own language.",
+      knExplanation: "Kelagina message change maadi. Terminal alli hosa greeting nodi.",
+      keyIdea: "You can change the text while keeping the same print() instruction.",
+      node: "source",
+    },
+    {
+      shortLabel: "Recap",
+      conceptBadge: "RECAP",
+      title: "From code to output",
+      explanation: "You wrote an instruction in main.py, followed the interpreter as it ran print(), and saw your message in the terminal.",
+      knExplanation: "main.py alli instruction baredvi, interpreter print() run maaditu, terminal alli message bantu.",
+      keyIdea: "Next, you’ll give values names so you can reuse them in your program.",
+      node: "output",
+    },
+  ];
+  return steps.map(({ node, ...step }, index) => ({
+    ...step,
+    index,
+    activeLine: 1,
+    codeSnippet: code,
+    hudMetrics: [{ label: "File", value: "main.py", accent: "blue" }],
+    variables: [],
+    output: index >= 3 ? greeting : "",
+    focusNodes: [node],
+    sceneState: { greeting },
+  }));
+}
+
 /** Deterministic simulated steps for Flagship Topic 1: Variables & Memory (editable x, y) */
 export function buildVariablesSteps(xVal = 10, yVal = 20): VisualStep[] {
   const sum = xVal + yVal;
@@ -240,9 +320,9 @@ export function buildVariablesSteps(xVal = 10, yVal = 20): VisualStep[] {
       index: 0,
       shortLabel: "Start",
       conceptBadge: "START",
-      title: "Program enters the Python interpreter",
+      title: "Start with two numbers",
       explanation:
-        "Before running the first line, Python creates an empty namespace (variable table) and prepares an object heap in memory.",
+        "This program adds two numbers and prints the result. Change x or y in the diagram to try your own numbers.",
       knExplanation:
         "Program start aaguvaga Python khali memory mathu namespace ready maadutte.",
       activeLine: 1,
@@ -263,7 +343,7 @@ export function buildVariablesSteps(xVal = 10, yVal = 20): VisualStep[] {
       index: 1,
       shortLabel: `x = ${xVal}`,
       conceptBadge: "MEMORY",
-      title: `Create int object ${xVal} and bind name 'x'`,
+      title: `Give x the value ${xVal}`,
       explanation: `Python builds an integer object holding ${xVal} in memory and attaches the label x to point at it.`,
       knExplanation: `Memory alli ${xVal} anno object create maadi adakke 'x' label connect maadutte.`,
       activeLine: 1,
@@ -286,8 +366,8 @@ export function buildVariablesSteps(xVal = 10, yVal = 20): VisualStep[] {
       index: 2,
       shortLabel: `y = ${yVal}`,
       conceptBadge: "MEMORY",
-      title: `Create int object ${yVal} and bind name 'y'`,
-      explanation: `Next, Python allocates integer object ${yVal} in memory and points label y to that object. Label x remains untouched.`,
+      title: `Give y the value ${yVal}`,
+      explanation: `Now y refers to ${yVal}. The value of x stays at ${xVal}.`,
       knExplanation: `Eega ${yVal} ge hosa memory object maadi 'y' name tag attach aagutte.`,
       activeLine: 2,
       codeSnippet: codeLines[1],
@@ -307,7 +387,7 @@ export function buildVariablesSteps(xVal = 10, yVal = 20): VisualStep[] {
       dataToken: { from: "code", to: "var-y", value: String(yVal) },
       prediction: {
         question: `What value will z receive on line 3 (z = x + y) with x = ${xVal} and y = ${yVal}?`,
-        options: [String(sum), `"x + y"`, `${xVal}${yVal}`, "None"],
+        options: [String(sum), `"x + y"`, String(sum + 1), "None"],
         correctIndex: 0,
         hint: "Python looks up both referenced integer objects and adds their numeric values.",
         explanation: `Python dereferences x (${xVal}) and y (${yVal}), computes ${xVal} + ${yVal} = ${sum}, and binds z to ${sum}.`,
@@ -657,7 +737,7 @@ export function buildForLoopSteps(start = 1, stop = 6, step = 1): VisualStep[] {
   ];
 
   let total = 0;
-  const maxLoopSteps = Math.min(values.length, 6);
+  const maxLoopSteps = values.length;
   for (let idx = 0; idx < maxLoopSteps; idx++) {
     const val = values[idx];
     const prevTotal = total;
@@ -719,11 +799,6 @@ export function buildForLoopSteps(start = 1, stop = 6, step = 1): VisualStep[] {
         phase: "iterate",
       },
     });
-  }
-
-  // If sequence exceeded 6 displayed iterations, compute remaining total accurately
-  for (let idx = maxLoopSteps; idx < values.length; idx++) {
-    total += values[idx];
   }
 
   steps.push({
@@ -870,9 +945,9 @@ export function buildListsSteps(initialItems: number[] = [10, 20, 30]): VisualSt
 }
 
 /** Deterministic simulated steps for Flagship Topic 4: Functions (editable a, b) */
-export function buildFunctionsSteps(a = 10, b = 20): VisualStep[] {
+export function buildFunctionsSteps(a = 10, b = 20, returns = true): VisualStep[] {
   const res = a + b;
-  return [
+  const steps: VisualStep[] = [
     {
       index: 0,
       shortLabel: "Define add",
@@ -971,6 +1046,41 @@ export function buildFunctionsSteps(a = 10, b = 20): VisualStep[] {
       sceneState: { a, b, res, phase: "done" },
     },
   ];
+  if (!returns) {
+    steps[0].codeSnippet = "def add(a, b):\n    print(a + b)";
+    steps[2] = {
+      ...steps[2],
+      shortLabel: "Print sum",
+      conceptBadge: "OUTPUT",
+      title: `Print ${res} inside add()`,
+      explanation: `The function displays ${res}. When it reaches the end without a return statement, Python returns None.`,
+      knExplanation: `Function ${res} print maadutte. Return statement illa, adakke None sigutte.`,
+      codeSnippet: "    print(a + b)",
+      output: String(res),
+      hudMetrics: [
+        { label: "Printed", value: String(res), accent: "emerald" },
+        { label: "Return", value: "None", accent: "violet" },
+      ],
+      prediction: undefined,
+      sceneState: { a, b, res: null, phase: "return" },
+    };
+    steps[3] = {
+      ...steps[3],
+      shortLabel: "Print None",
+      title: "The caller gets None",
+      explanation: "The first line came from add(). The second print displays the value assigned to result, which is None.",
+      knExplanation: "add() modalu sum print maadutte. Aamele print(result) None torisutte.",
+      codeSnippet: "print(result)  # None",
+      output: `${res}\nNone`,
+      hudMetrics: [
+        { label: "result", value: "None", accent: "violet" },
+        { label: "Output", value: `${res}, None`, accent: "emerald" },
+      ],
+      variables: [{ name: "result", value: "None", type: "NoneType", diff: "add" }],
+      sceneState: { a, b, res: null, phase: "done" },
+    };
+  }
+  return steps;
 }
 
 /** Deterministic simulated steps for Flagship Topic 5: Recursion (factorial(n) push + unwind) */
@@ -1143,11 +1253,11 @@ export function buildClassesObjectsSteps(
     },
     {
       index: 3,
-      shortLabel: "Shared + Print",
+      shortLabel: "Print marks",
       conceptBadge: "OUTPUT",
-      title: `Call methods & read shared class attribute`,
-      explanation: `Both s1 and s2 print their own self.name alongside the shared class variable school ("VTU").`,
-      knExplanation: `s1 mathu s2 tham-thamma name print maadi common class attribute school share maadutte.`,
+      title: "Read each student’s marks",
+      explanation: "Both objects share one school, but each has its own name and marks. The two print calls show those individual values.",
+      knExplanation: "s1 mathu s2 tham-thamma name mattu marks print maadutte.",
       activeLine: 6,
       codeSnippet: `print(s1.name, s1.marks)\nprint(s2.name, s2.marks)`,
       keyIdea: "Python checks instance.__dict__ first, then falls back to the class blueprint if an attribute isn't found on the object.",
@@ -1171,7 +1281,7 @@ export function buildClassesObjectsSteps(
 function buildStepsForLesson(lesson: LessonItem): VisualStep[] {
   const kind = resolveSceneKind(lesson);
 
-  // Use dedicated step builders for the 6 Flagship lessons when on their canonical lessons
+  if (lesson.slug === "d1-intro-python-execution") return buildIntroSteps();
   if (lesson.slug === "d1-variables-data-types") return buildVariablesSteps(10, 20);
   if (lesson.slug === "d1-conditional-statements") return buildConditionsSteps(75);
   if (lesson.slug === "d1-for-loops-range") return buildForLoopSteps(1, 6, 1);
@@ -1229,8 +1339,8 @@ function buildStepsForLesson(lesson: LessonItem): VisualStep[] {
     index: 0,
     shortLabel: "Start",
     conceptBadge: "START",
-    title: `Understand the goal: ${lesson.title}`,
-    explanation: `${lesson.objective} Real-world picture: ${lesson.analogy}`,
+    title: `Explore ${lesson.topic}`,
+    explanation: lesson.analogy,
     knExplanation: toKnEnglish(lesson.title, "MEMORY"),
     activeLine: 1,
     codeSnippet: lines.slice(0, Math.min(4, lines.length)).join("\n"),
@@ -1389,6 +1499,29 @@ function buildStepsForLesson(lesson: LessonItem): VisualStep[] {
   return steps.map((s, idx) => ({ ...s, index: idx }));
 }
 
+/** Use the same inputs for the diagram, editor and real Python trace. */
+export function guidedCode(config: VisualLessonConfig, steps: VisualStep[] = config.steps): string {
+  const last = steps[steps.length - 1];
+  switch (config.slug) {
+    case "d1-intro-python-execution":
+    case "d1-variables-data-types":
+      return steps[0].codeSnippet;
+    case "d1-for-loops-range":
+      return last.conceptBadge === "EXCEPTION" ? steps[0].codeSnippet : last.codeSnippet;
+    case "d1-conditional-statements":
+    case "d2-recursion":
+      return last.codeSnippet;
+    case "d2-functions-return":
+      return steps[0].codeSnippet + "\n\n" + steps[1].codeSnippet + "\nprint(result)";
+    case "d2-lists":
+    case "d3-intro-oop":
+    case "d3-classes-objects":
+      return steps.map(step => step.codeSnippet).join("\n");
+    default:
+      return config.exampleCode;
+  }
+}
+
 const VISUAL_LESSON_CACHE = new Map<string, VisualLessonConfig>();
 
 export function getVisualLessonConfig(slugOrTopic: string): VisualLessonConfig | null {
@@ -1398,21 +1531,28 @@ export function getVisualLessonConfig(slugOrTopic: string): VisualLessonConfig |
   const cached = VISUAL_LESSON_CACHE.get(lesson.slug);
   if (cached) return cached;
 
+  const intro = lesson.slug === "d1-intro-python-execution";
+  const steps = buildStepsForLesson(lesson);
   const cfg: VisualLessonConfig = {
     slug: lesson.slug,
     topicAlias: getTopicAlias(lesson.slug),
     day: lesson.day,
     order: lesson.order,
-    title: lesson.title,
+    title: intro ? "How Python Runs Your Code" : lesson.title,
     topic: lesson.topic,
     difficulty: getDifficultyForDay(lesson.day),
     estimatedMinutes: lesson.estimatedMinutes,
-    objective: lesson.objective,
+    objective: intro ? "Follow a single line of Python from a file to the screen." : lesson.objective,
     analogy: lesson.analogy,
     sceneKind: resolveSceneKind(lesson),
-    exampleCode: lesson.exampleCode,
-    steps: buildStepsForLesson(lesson),
-    objectivesChecklist: [
+    exampleCode: intro || lesson.slug === "d1-variables-data-types" ? steps[0].codeSnippet : lesson.exampleCode,
+    steps,
+    objectivesChecklist: intro ? [
+      "Recognise a Python file",
+      "Understand the interpreter",
+      "Display text with print()",
+      "Write your own greeting",
+    ] : [
       lesson.objective,
       ...lesson.summary.slice(0, 3),
     ],
