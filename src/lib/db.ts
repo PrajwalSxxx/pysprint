@@ -233,6 +233,16 @@ function initSchema(db: DatabaseSync) {
       FOREIGN KEY (created_by) REFERENCES users(id) ON DELETE CASCADE
     );
 
+    CREATE TABLE IF NOT EXISTS study_room_presenter (
+      group_id TEXT PRIMARY KEY,
+      presenter_user_id TEXT NOT NULL,
+      lesson_slug TEXT NOT NULL DEFAULT 'd1-variables-data-types',
+      step_index INTEGER NOT NULL DEFAULT 1,
+      is_playing INTEGER NOT NULL DEFAULT 0,
+      updated_at TEXT NOT NULL,
+      FOREIGN KEY (group_id) REFERENCES study_groups(id) ON DELETE CASCADE
+    );
+
     CREATE TABLE IF NOT EXISTS xp_events (
       id TEXT PRIMARY KEY,
       user_id TEXT NOT NULL,

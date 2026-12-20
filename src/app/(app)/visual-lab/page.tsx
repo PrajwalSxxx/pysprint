@@ -7,7 +7,8 @@ import { pyodideClient } from "@/lib/pyodide-client";
 import type { TraceFrame } from "@/lib/types";
 import { PythonEditor } from "@/components/editor/PythonEditor";
 import { TraceVisualiser } from "@/components/visualiser/TraceVisualiser";
-import { BlueprintStoryboard } from "@/components/visualiser/BlueprintStoryboard";
+import { ConceptSceneDispatcher } from "@/components/visualiser/scenes/ConceptSceneDispatcher";
+import { getVisualLessonConfig, type VisualSceneKind } from "@/lib/visual-lessons";
 import { Badge, Button, Card } from "@/components/ui/primitives";
 
 const CATEGORIES = [
@@ -30,6 +31,13 @@ export default function VisualLabPage() {
   const [highlightLine, setHighlightLine] = useState<number | null>(null);
   const [tracing, setTracing] = useState(false);
   const [pyStatusMsg, setPyStatusMsg] = useState("");
+  const [conceptStepIdx, setConceptStepIdx] = useState(0);
+
+  const conceptConfig =
+    getVisualLessonConfig(active.visualHint) || getVisualLessonConfig("variables")!;
+  const activeConceptStep =
+    conceptConfig.steps[Math.min(conceptConfig.steps.length - 1, conceptStepIdx)] ||
+    conceptConfig.steps[0];
 
   useEffect(() => {
     const unsub = pyodideClient.subscribe((st, msg) => {
@@ -60,6 +68,7 @@ export default function VisualLabPage() {
     setFrames([]);
     setTraceErr(null);
     setHighlightLine(null);
+    setConceptStepIdx(0);
   };
 
   const runTrace = async () => {
@@ -126,8 +135,43 @@ export default function VisualLabPage() {
         ))}
       </div>
 
-      {/* Interactive Blueprint Storyboard for this concept */}
-      <BlueprintStoryboard diagramKey={active.visualHint} compact />
+      {/* Interactive 2.5D Concept Stage for this module */}
+      <div className="ds-stage overflow-hidden">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] bg-[var(--panel)] px-4 py-2 text-xs">
+          <div className="flex items-center gap-2">
+            <Badge variant="blue">2.5D Isometric Model</Badge>
+            <span className="font-mono font-semibold text-[var(--text-primary)]">
+              {active.title} — Step {activeConceptStep.index + 1}/{conceptConfig.steps.length}
+            </span>
+          </div>
+          <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => setConceptStepIdx((i) => Math.max(0, i - 1))}
+              disabled={conceptStepIdx === 0}
+              className="ds-tool px-2.5 py-1 disabled:opacity-40"
+            >
+              Prev
+            </button>
+            <button
+              type="button"
+              onClick={() =>
+                setConceptStepIdx((i) => Math.min(conceptConfig.steps.length - 1, i + 1))
+              }
+              disabled={conceptStepIdx >= conceptConfig.steps.length - 1}
+              className="ds-tool px-2.5 py-1 disabled:opacity-40"
+            >
+              Next
+            </button>
+          </div>
+        </div>
+        <div className="iso-grid-bg min-h-[340px] p-4">
+          <ConceptSceneDispatcher
+            kind={active.visualHint as VisualSceneKind}
+            step={activeConceptStep}
+          />
+        </div>
+      </div>
 
       {/* Description */}
       <Card className="bg-[var(--soft-bg)]/50 border-[var(--border-strong)] py-3 px-4">

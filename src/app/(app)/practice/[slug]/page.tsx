@@ -17,6 +17,7 @@ import {
   ArrowLeft,
   Clock,
   Lock,
+  Sparkles,
 } from "lucide-react";
 import { getProblemBySlug } from "@/lib/curriculum";
 import { pyodideClient } from "@/lib/pyodide-client";
@@ -65,6 +66,34 @@ export default function ProblemDetailPage({ params }: { params: Promise<{ slug: 
   const [testResults, setTestResults] = useState<TestCaseResult[]>([]);
   const [verdict, setVerdict] = useState<string | null>(null);
   const [submissions, setSubmissions] = useState<SubmissionRow[]>([]);
+  const [mistakeAdvice, setMistakeAdvice] = useState<string | null>(null);
+  const [explainingMistake, setExplainingMistake] = useState(false);
+
+  const handleExplainMistake = async () => {
+    if (!problem) return;
+    setExplainingMistake(true);
+    try {
+      const failed = testResults.find((r) => !r.passed);
+      const errDetail =
+        customErr ||
+        (failed ? `Test #${failed.index} Expected: ${failed.expected} | Actual: ${failed.actual} | ${failed.error || ""}` : "");
+      const res = await fetch("/api/ai-tutor", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          mode: "explain_mistake",
+          prompt: `Problem: ${problem.title}. Student error or mismatch: ${errDetail || "Not passing tests"}. Explain the mistake cleanly without revealing the full answer code.`,
+          code,
+        }),
+      });
+      if (res.ok) {
+        const d = await res.json();
+        setMistakeAdvice(d.reply || d.answer || "Check boundary conditions and variable types line by line.");
+      }
+    } finally {
+      setExplainingMistake(false);
+    }
+  };
 
   useEffect(() => {
     if (!problem) return;
@@ -246,7 +275,7 @@ export default function ProblemDetailPage({ params }: { params: Promise<{ slug: 
               router.push("/visual-lab?custom=1");
             }}
           >
-            <Eye className="h-3.5 w-3.5" /> Visualise
+            <Eye className="h-3.5 w-3.5" /> Watch My Code Execute
           </Button>
         </div>
       </div>
@@ -436,6 +465,24 @@ export default function ProblemDetailPage({ params }: { params: Promise<{ slug: 
                   {testResults.filter((r) => r.passed).length} / {testResults.length} passed
                 </span>
               </div>
+
+              {verdict !== "accepted" && (
+                <div className="mb-3 space-y-2">
+                  <Button
+                    size="xs"
+                    variant="outline"
+                    onClick={handleExplainMistake}
+                    loading={explainingMistake}
+                  >
+                    <Sparkles className="h-3 w-3 text-[#2563EB]" /> Explain My Mistake
+                  </Button>
+                  {mistakeAdvice && (
+                    <div className="rounded-xl border border-[#3B82F6]/35 bg-[var(--card)] p-3 text-xs leading-relaxed text-[var(--text)]">
+                      {mistakeAdvice}
+                    </div>
+                  )}
+                </div>
+              )}
 
               <div className="grid gap-2 sm:grid-cols-2">
                 {testResults.map((tc) => (

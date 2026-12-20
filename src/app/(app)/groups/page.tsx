@@ -238,7 +238,10 @@ export default function StudyGroupsPage() {
                   <h2 className="text-xl font-bold">{detail.group.name}</h2>
                   <p className="text-xs text-[var(--text-secondary)]">{detail.group.description || "Collaborative Python sprint group"}</p>
                 </div>
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
+                  <Link href={`/learn/variables/1?group=${detail.group.id}`}>
+                    <Button size="sm">Live Visual Room (Follow Presenter)</Button>
+                  </Link>
                   <Badge variant="blue" className="font-code text-xs px-3 py-1">
                     {detail.group.invite_code}
                   </Badge>

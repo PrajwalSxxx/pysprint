@@ -187,6 +187,15 @@ create table if not exists public.friend_challenges (
   created_at timestamptz not null default now()
 );
 
+create table if not exists public.study_room_presenter (
+  group_id uuid primary key references public.study_groups(id) on delete cascade,
+  presenter_user_id uuid not null references public.users(id) on delete cascade,
+  lesson_slug text not null default 'd1-variables-data-types',
+  step_index int not null default 1,
+  is_playing boolean not null default false,
+  updated_at timestamptz not null default now()
+);
+
 create table if not exists public.xp_events (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references public.users(id) on delete cascade,
@@ -228,5 +237,6 @@ alter table public.assessment_attempts enable row level security;
 alter table public.study_groups enable row level security;
 alter table public.study_group_members enable row level security;
 alter table public.study_group_messages enable row level security;
+alter table public.study_room_presenter enable row level security;
 alter table public.xp_events enable row level security;
 alter table public.certificates enable row level security;

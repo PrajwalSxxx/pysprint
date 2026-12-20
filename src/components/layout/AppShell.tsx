@@ -304,6 +304,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     </div>
   );
 
+  if (pathname?.startsWith("/lessons/")) {
+    return <>{children}</>;
+  }
+
   return (
     <div className="flex min-h-screen bg-[var(--bg)]">
       {/* Desktop sidebar */}
