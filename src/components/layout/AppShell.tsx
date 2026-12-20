@@ -34,6 +34,7 @@ import {
   ChevronDown,
 } from "lucide-react";
 import { PythonMark } from "@/components/workspace/PythonMark";
+import { CreatorLink } from "@/components/layout/CreatorLink";
 import { useAuth } from "@/components/providers/AuthProvider";
 import { useTheme } from "@/components/providers/ThemeProvider";
 import { cn } from "@/lib/utils";
@@ -239,6 +240,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
       {/* Bottom learner status card */}
       <div className="border-t border-[var(--border)] p-3">
+        <CreatorLink placement="sidebar" collapsed={collapsed} />
         {!collapsed && user && (
           <div className="mb-2.5 rounded-xl bg-[var(--bg)] p-2.5 border border-[var(--border)]">
             <div className="flex items-center justify-between text-[11px]">

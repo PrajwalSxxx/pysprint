@@ -8,6 +8,7 @@ import {
   FileText, User, Languages, CornerDownLeft, ChevronDown, Map, LayoutDashboard,
 } from "lucide-react";
 import { useTheme } from "@/components/providers/ThemeProvider";
+import { CreatorLink } from "@/components/layout/CreatorLink";
 import { useAuth } from "@/components/providers/AuthProvider";
 import { PythonMark } from "./PythonMark";
 
@@ -161,6 +162,7 @@ export function TopNavBar({ language, onToggleLanguage, onOpenMobileSidebar }: T
         <button className="icon-btn" onClick={toggleTheme} aria-label={theme === "dark" ? "Light theme" : "Dark theme"}>
           {theme === "dark" ? <Sun /> : <Moon />}
         </button>
+        <CreatorLink placement="header" />
         <div className="account-wrap" ref={account} onBlur={e => {
           if (!e.currentTarget.contains(e.relatedTarget)) setMenu(false);
         }}>
